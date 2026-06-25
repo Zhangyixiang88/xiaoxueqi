@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>提交作品 - 教学资源平台</title>
+  <link rel="stylesheet" href="css/common.css">
+  <script src="js/api.js"></script>
+  <style>
+    .submit-card{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:32px}
+    .submit-card h2{font-size:20px;font-weight:700;color:var(--text);margin-bottom:24px;padding-bottom:14px;border-bottom:2px solid var(--primary)}
+    .already-submitted{background:var(--primary-xl);border:1px solid var(--primary);border-radius:8px;padding:40px 24px;text-align:center}
+    .already-submitted .as-icon{font-size:56px;margin-bottom:16px}
+    .already-submitted h3{font-size:20px;font-weight:700;color:var(--primary);margin-bottom:8px}
+    .already-submitted p{font-size:13px;color:var(--text-s);margin-bottom:18px}
+    .team-hint{font-size:12px;color:var(--text-l);margin-top:4px}
+  </style>
+</head>
+<body>
+
+<!-- ===== 顶部通栏 ===== -->
+<div class="top-bar">
+  <span>🏫 北京数字艺术与教育技术学院 · 教学资源平台</span>
+  <span id="topUserInfo" class="user-info"></span>
+</div>
+
+<!-- ===== LOGO区 ===== -->
+<div class="logo-bar">
+  <a href="index.html" class="logo-wrap">
+    <div class="logo-icon">📚</div>
+    <div>
+      <h1>教学资源平台</h1>
+      <div class="sub">TEACHING RESOURCE PLATFORM</div>
+    </div>
+  </a>
+  <div class="logo-r">
+    <a href="competition.html" style="display:flex;align-items:center;gap:4px;font-size:13px;color:var(--text-s);text-decoration:none">← 返回竞赛列表</a>
+  </div>
+</div>
+
+<!-- ===== Toast容器 ===== -->
+<div id="toasts" class="toasts"></div>
+
+<!-- ===== 页面主体 ===== -->
+<div class="page">
+  <!-- 面包屑 -->
+  <div class="breadcrumb">
+    <a href="index.html">首页</a><span>/</span>
+    <a href="competition.html">竞赛活动</a><span>/</span>
+    <a href="competition-detail.html?id=" id="breadComp">...</a><span>/</span>
+    <span>提交作品</span>
+  </div>
+
+  <div id="pageContent" style="margin-top:20px">
+    <div class="loading">加载中...</div>
+  </div>
+</div>
+
+<!-- ===== 页脚 ===== -->
+<div class="footer-bar">
+  © 2026 北京数字艺术与教育技术学院 · 教学资源平台 | 京ICP备XXXXXXXX号 | 技术支持：教育技术中心
+</div>
+
+<script>
+// ===== 获取URL参数 =====
+function getParam(name) {
+  const p = new URLSearchParams(window.location.search);
+  return p.get(name);
+}
+
+function escapeHtml(str) {
+  if (!str) return '';
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ===== 页面初始化 =====
+(function init() {
+  // 检查登录
+  if (!Api.isLoggedIn()) {
+    window.location.href = 'login.html?redirect=' + encodeURIComponent(window.location.pathname + window.location.search);
+    return;
+  }
+
+  const user = Api.getUser();
+  const topUserInfo = document.getElementById('topUserInfo');
+  if (topUserInfo) {
+    const roleMap = { ADMIN: '管理员', TEACHER: '教师', STUDENT: '学生' };
+    topUserInfo.innerHTML = `<span>👤 ${user.nickname || user.username} (${roleMap[user.role] || user.role})</span><button class="logout-btn" onclick="doLogout()">退出登录</button>`;
+  }
+
+  const id = getParam('id');
+  if (!id) {
+    document.getElementById('pageContent').innerHTML =
+      '<div class="empty-state"><div class="empty-icon">⚠️</div><p>缺少竞赛ID参数</p></div>';
+    return;
+  }
+  document.getElementById('breadComp').href = 'competition-detail.html?id=' + id;
+  loadPage(id);
+})();
+
+function doLogout() {
+  Api.logout();
+  window.location.href = 'login.html';
+}
+
+async function loadPage(id) {
+  try {
+    const res = await Api.get('/competition/' + id);
+    if (res.code !== 200 || !res.data) {
+      document.getElementById('pageContent').innerHTML =
+        '<div class="empty-state"><div class="empty-icon">📭</div><p>竞赛不存在</p></div>';
+      return;
+    }
+    const c = res.data;
+    document.getElementById('breadComp').textContent = c.title;
+
+    if (c.status !== 'OPEN') {
+      document.getElementById('pageContent').innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">🔒</div>
+          <p>该竞赛当前状态为「${STATUS_MAP[c.status] ? STATUS_MAP[c.status].text : c.status}」，暂不接受作品提交</p>
+          <p style="margin-top:10px"><a href="competition-detail.html?id=${id}" style="color:var(--primary);font-weight:600">← 返回竞赛详情</a></p>
+        </div>`;
+      return;
+    }
+
+    document.getElementById('pageContent').innerHTML = `
+      <div class="submit-card">
+        <h2>📤 提交参赛作品 — ${escapeHtml(c.title)}</h2>
+        <form id="submitForm" onsubmit="handleSubmit(event)">
+          <div class="fld">
+            <label><span class="req">*</span> 项目名称</label>
+            <input type="text" id="projectName" placeholder="请输入参赛项目/作品名称" maxlength="100" required>
+          </div>
+          <div class="fld">
+            <label>项目描述</label>
+            <textarea id="description" placeholder="请描述您的参赛作品内容、技术方案、创新点等..." maxlength="1000"></textarea>
+            <div class="counter" id="descCount">0 / 1000</div>
+          </div>
+          <div class="fld">
+            <label>视频链接</label>
+            <input type="text" id="videoUrl" placeholder="作品演示视频URL（可选）">
+            <div class="hint">请输入可访问的视频地址，如 B站、腾讯视频等</div>
+          </div>
+          <div class="fld">
+            <label><span class="req">*</span> 团队名称</label>
+            <input type="text" id="teamName" placeholder="请输入团队名称" maxlength="50" required>
+          </div>
+          <div class="fld">
+            <label><span class="req">*</span> 团队成员</label>
+            <textarea id="teamMembers" placeholder="请输入团队成员姓名，每行一个" maxlength="500" rows="4" required></textarea>
+            <div class="team-hint">每行填写一位成员姓名</div>
+          </div>
+          <div class="actions">
+            <a href="competition-detail.html?id=${id}" class="btn btn-ghost" style="text-decoration:none">取 消</a>
+            <button type="submit" class="btn btn-fill" id="submitBtn">📤 提交作品</button>
+          </div>
+        </form>
+      </div>`;
+  } catch (err) {
+    document.getElementById('pageContent').innerHTML =
+      '<div class="empty-state"><div class="empty-icon">⚠️</div><p>加载失败：' + escapeHtml(err.message) + '</p></div>';
+  }
+}
+
+// ===== 描述字数计数 =====
+document.addEventListener('input', function(e) {
+  if (e.target.id === 'description') {
+    const len = e.target.value.length;
+    const counter = document.getElementById('descCount');
+    if (counter) {
+      counter.textContent = len + ' / 1000';
+      counter.style.color = len > 900 ? 'var(--red)' : 'var(--text-l)';
+    }
+  }
+});
+
+// ===== 提交作品 =====
+async function handleSubmit(e) {
+  e.preventDefault();
+  const id = getParam('id');
+  const btn = document.getElementById('submitBtn');
+
+  const body = {
+    projectName: document.getElementById('projectName').value.trim(),
+    description: document.getElementById('description').value.trim(),
+    videoUrl: document.getElementById('videoUrl').value.trim(),
+    teamName: document.getElementById('teamName').value.trim(),
+    teamMembers: document.getElementById('teamMembers').value.trim()
+  };
+
+  btn.textContent = '提交中...';
+  btn.disabled = true;
+
+  try {
+    const res = await Api.post('/competition/' + id + '/submit', body);
+    if (res.code === 200) {
+      document.getElementById('pageContent').innerHTML = `
+        <div class="already-submitted">
+          <div class="as-icon">🎉</div>
+          <h3>作品提交成功！</h3>
+          <p>您的参赛作品「${escapeHtml(body.projectName)}」已成功提交，请等待评委评审。</p>
+          <div style="display:flex;gap:10px;justify-content:center">
+            <a href="competition-detail.html?id=${id}" class="btn btn-ghost" style="text-decoration:none">返回竞赛详情</a>
+            <a href="competition.html" class="btn btn-fill" style="text-decoration:none">查看其他竞赛</a>
+          </div>
+        </div>`;
+      toast('ok', '作品提交成功！');
+    }
+  } catch (err) {
+    if (err.message && err.message.includes('409')) {
+      document.getElementById('pageContent').innerHTML = `
+        <div class="already-submitted">
+          <div class="as-icon">📌</div>
+          <h3>您已提交过作品</h3>
+          <p>该竞赛每个用户只能提交一次作品，如需修改请联系管理员。</p>
+          <a href="competition-detail.html?id=${id}" class="btn btn-ghost" style="text-decoration:none;margin-top:8px">返回竞赛详情</a>
+        </div>`;
+    } else {
+      toast('err', err.message || '提交失败，请重试');
+      btn.textContent = '📤 提交作品';
+      btn.disabled = false;
+    }
+  }
+}
+</script>
+
+</body>
+</html>

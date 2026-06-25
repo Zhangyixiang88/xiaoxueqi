@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>上传资源 - 教学资源管理与智能推荐系统</title>
+  <link rel="stylesheet" href="css/common.css">
+  <script src="js/api.js"></script>
+  <style>
+    /* 主分类卡片 */
+    .major-cards{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:40px 20px}
+    .major-card{background:var(--white);border:2px solid var(--border);border-radius:10px;padding:40px 30px;text-align:center;cursor:pointer;transition:all 0.3s}
+    .major-card:hover{border-color:var(--primary);box-shadow:0 8px 30px rgba(26,86,165,0.12);transform:translateY(-3px)}
+    .major-card.picked{border-color:var(--primary);background:var(--primary-xl);box-shadow:0 0 0 8px rgba(26,86,165,0.06)}
+    .major-card .major-icon{font-size:56px;margin-bottom:16px}
+    .major-card h3{font-size:20px;font-weight:700;margin-bottom:8px;color:var(--text)}
+    .major-card p{font-size:13px;color:var(--text-l);line-height:1.8}
+    .major-card.picked h3{color:var(--primary)}
+    .major-card .check-mark{display:none;width:32px;height:32px;background:var(--primary);border-radius:50%;color:#fff;font-size:16px;line-height:32px;margin:12px auto 0}
+    .major-card.picked .check-mark{display:block}
+
+    /* 标签选择 */
+    .tag-grid{display:flex;flex-wrap:wrap;gap:10px}
+    .tag-chip{display:inline-flex;align-items:center;padding:7px 18px;border:1px solid var(--border);border-radius:20px;font-size:13px;cursor:pointer;transition:all 0.2s;user-select:none;background:var(--white)}
+    .tag-chip:hover{border-color:var(--primary);color:var(--primary)}
+    .tag-chip.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+    /* 上传区域 */
+    .drop-zone{border:2px dashed var(--border);border-radius:10px;padding:60px 30px;text-align:center;cursor:pointer;transition:all 0.3s;background:var(--white)}
+    .drop-zone:hover,.drop-zone.drag-over{border-color:var(--primary);background:var(--primary-xl)}
+    .drop-zone .dz-icon{font-size:64px;margin-bottom:16px}
+    .drop-zone h3{font-size:18px;font-weight:600;margin-bottom:8px;color:var(--text)}
+    .drop-zone p{font-size:13px;color:var(--text-l);margin-bottom:16px}
+    .drop-zone .dz-btn{display:inline-block;padding:10px 28px;background:var(--primary);color:#fff;border-radius:4px;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s}
+    .drop-zone .dz-btn:hover{background:var(--primary-d)}
+
+    /* 文件信息卡片 */
+    .file-card{display:none;background:var(--white);border:1px solid var(--border);border-radius:8px;padding:20px 24px;margin-top:20px}
+    .file-card .fc-header{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+    .file-card .fc-icon{width:48px;height:48px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:22px}
+    .file-card .fc-info{flex:1}
+    .file-card .fc-info .fc-name{font-size:15px;font-weight:600;color:var(--text);word-break:break-all}
+    .file-card .fc-info .fc-size{font-size:12px;color:var(--text-l);margin-top:2px}
+    .file-card .fc-remove{cursor:pointer;font-size:20px;color:var(--text-l);padding:4px 8px;border-radius:4px;transition:all 0.2s}
+    .file-card .fc-remove:hover{background:var(--red-l);color:var(--red)}
+
+    /* 进度条 */
+    .progress-wrap{display:none;margin-top:16px}
+    .progress-bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+    .progress-bar .fill{height:100%;background:linear-gradient(90deg,var(--primary),#2B6EC9);border-radius:4px;transition:width 0.3s;width:0}
+    .progress-text{text-align:right;font-size:12px;color:var(--text-l);margin-top:6px}
+
+    /* 成功卡片 */
+    .success-card{display:none;background:var(--white);border:2px solid var(--ok);border-radius:10px;padding:40px 30px;text-align:center;margin-top:20px}
+    .success-card .sc-icon{font-size:64px;margin-bottom:16px}
+    .success-card h3{font-size:22px;font-weight:700;color:var(--ok);margin-bottom:8px}
+    .success-card p{font-size:14px;color:var(--text-s);margin-bottom:24px}
+    .success-card .sc-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+    .success-card .sc-info{background:var(--primary-xl);border-radius:6px;padding:16px;text-align:left;font-size:13px;color:var(--text-s);line-height:2;margin-bottom:20px}
+
+    /* 面板内标题 */
+    .panel-hd{text-align:center;margin-bottom:32px}
+    .panel-hd h2{font-size:24px;font-weight:700;color:var(--text);margin-bottom:8px}
+    .panel-hd .panel-desc{font-size:14px;color:var(--text-l)}
+
+    /* 返回链接 */
+    .back-link{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--text-l);transition:color 0.2s}
+    .back-link:hover{color:var(--primary)}
+  </style>
+</head>
+<body>
+
+<!-- ===== 顶部通栏 ===== -->
+<div class="top-bar">
+  <span>🎓 数字媒体艺术与教育技术学院 · 教学资源平台</span>
+  <span id="topUserInfo"></span>
+</div>
+
+<!-- ===== LOGO区 ===== -->
+<div class="logo-bar">
+  <a href="index.html" class="logo-wrap">
+    <div class="logo-icon">📚</div>
+    <div>
+      <h1>教学资源平台</h1>
+      <div class="sub">Teaching Resource Platform</div>
+    </div>
+  </a>
+  <div class="logo-r">
+    <a href="index.html" class="back-link">← 返回首页</a>
+  </div>
+</div>
+
+<!-- ===== 页面主体 ===== -->
+<div class="page-wide">
+
+  <!-- 步骤条 -->
+  <div class="steps-row" id="stepsRow">
+    <div class="step-dot here" id="stepDot1">
+      <div class="circle">1</div>
+      <div class="label">选择分类</div>
+    </div>
+    <div class="step-connector" id="stepCon1"></div>
+    <div class="step-dot" id="stepDot2">
+      <div class="circle">2</div>
+      <div class="label">填写信息</div>
+    </div>
+    <div class="step-connector" id="stepCon2"></div>
+    <div class="step-dot" id="stepDot3">
+      <div class="circle">3</div>
+      <div class="label">上传文件</div>
+    </div>
+  </div>
+
+  <!-- ======================== 面板1：选择分类 ======================== -->
+  <div class="panel on" id="panel1">
+    <div class="panel-hd">
+      <h2>选择资源所属大类</h2>
+      <p class="panel-desc">请选择与您的资源最匹配的专业方向</p>
+    </div>
+    <div class="major-cards">
+      <div class="major-card" id="majorET" onclick="pickMajor('EDUCATION_TECH')">
+        <div class="major-icon">💻</div>
+        <h3>教育技术</h3>
+        <p>教育技术学、计算机教育应用、<br>数字化学习资源、智慧教育</p>
+        <div class="check-mark">✓</div>
+      </div>
+      <div class="major-card" id="majorDM" onclick="pickMajor('DIGITAL_MEDIA')">
+        <div class="major-icon">🎨</div>
+        <h3>数字媒体艺术</h3>
+        <p>数字媒体设计、交互媒体、<br>影视动画、数字影像</p>
+        <div class="check-mark">✓</div>
+      </div>
+    </div>
+    <div class="actions">
+      <div class="spacer"></div>
+      <button class="btn btn-fill" id="btnNext1" disabled onclick="go(2)">下一步 →</button>
+    </div>
+  </div>
+
+  <!-- ======================== 面板2：填写信息 ======================== -->
+  <div class="panel" id="panel2">
+    <div class="panel-hd">
+      <h2>填写资源信息</h2>
+      <p class="panel-desc">完善以下信息，方便其他用户检索和使用</p>
+    </div>
+    <form id="infoForm" onsubmit="return false">
+      <div class="fld">
+        <label><span class="req">*</span> 资源标题</label>
+        <input type="text" id="resTitle" placeholder="请输入资源标题，建议简洁明了" maxlength="100" required>
+      </div>
+      <div class="fld">
+        <label>资源描述</label>
+        <textarea id="resDesc" placeholder="请描述资源内容、适用场景、关键词等…" maxlength="500" oninput="updateCharCount()"></textarea>
+        <div class="counter" id="charCount">0 / 500</div>
+      </div>
+      <div class="form-layout">
+        <div class="fld">
+          <label><span class="req">*</span> 所属分类</label>
+          <select id="resCategory" required>
+            <option value="">请选择分类</option>
+          </select>
+        </div>
+        <div class="fld">
+          <label>已选大类</label>
+          <input type="text" id="majorDisplay" readonly disabled style="background:var(--primary-xl);color:var(--text-s);cursor:not-allowed">
+        </div>
+      </div>
+      <div class="fld">
+        <label>标签（可多选）</label>
+        <div class="tag-grid" id="tagGrid">
+          <span style="font-size:13px;color:var(--text-l);padding:7px 0">加载中…</span>
+        </div>
+      </div>
+    </form>
+    <div class="actions">
+      <button class="btn btn-ghost" onclick="go(1)">← 上一步</button>
+      <div class="spacer"></div>
+      <button class="btn btn-fill" id="btnNext2" onclick="go(3)">下一步 →</button>
+    </div>
+  </div>
+
+  <!-- ======================== 面板3：上传文件 ======================== -->
+  <div class="panel" id="panel3">
+    <div class="panel-hd">
+      <h2>上传资源文件</h2>
+      <p class="panel-desc">支持常见文档、图片、视频、压缩包等格式，单文件最大 100MB</p>
+    </div>
+
+    <!-- 拖拽上传区 -->
+    <div class="drop-zone" id="dropZone" onclick="document.getElementById('fileInput').click()">
+      <div class="dz-icon">📁</div>
+      <h3>点击上传或拖拽文件到此处</h3>
+      <p>支持 PDF / DOC / PPT / MP4 / PNG / ZIP 等格式</p>
+      <span class="dz-btn">选择文件</span>
+    </div>
+    <input type="file" id="fileInput" style="display:none" onchange="handleFileSelect(this.files[0])">
+
+    <!-- 文件信息卡片 -->
+    <div class="file-card" id="fileCard">
+      <div class="fc-header">
+        <div class="fc-icon" id="fcIcon" style="background:var(--primary-l)">📄</div>
+        <div class="fc-info">
+          <div class="fc-name" id="fcName"></div>
+          <div class="fc-size" id="fcSize"></div>
+        </div>
+        <div class="fc-remove" onclick="removeFile()" title="移除">✕</div>
+      </div>
+    </div>
+
+    <!-- 上传进度 -->
+    <div class="progress-wrap" id="progressWrap">
+      <div class="progress-bar">
+        <div class="fill" id="progressFill"></div>
+      </div>
+      <div class="progress-text" id="progressText">0%</div>
+    </div>
+
+    <!-- 提交成功 -->
+    <div class="success-card" id="successCard">
+      <div class="sc-icon">🎉</div>
+      <h3 id="successTitle">提交成功！</h3>
+      <div class="sc-info" id="successInfo"></div>
+      <div class="sc-actions">
+        <a href="index.html" class="btn btn-ghost">返回首页</a>
+        <button class="btn btn-fill" onclick="resetUpload()">继续上传</button>
+      </div>
+    </div>
+
+    <div class="actions" id="submitActions">
+      <button class="btn btn-ghost" onclick="go(2)">← 上一步</button>
+      <div class="spacer"></div>
+      <button class="btn btn-ghost" id="btnDraft" onclick="submitUpload('DRAFT')" disabled>💾 保存草稿</button>
+      <button class="btn btn-red" id="btnSubmit" onclick="submitUpload('PENDING_REVIEW')" disabled>📤 提交审核</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- 底部 -->
+<div class="footer-bar">© 2026 数字媒体艺术与教育技术学院 · 教学资源平台</div>
+
+<script>
+// ===== 全局状态 =====
+let currentStep = 1;
+let selectedMajor = null;       // 'EDUCATION_TECH' | 'DIGITAL_MEDIA'
+let selectedFile = null;
+
+// ===== 页面初始化 =====
+(function init() {
+  // 检查登录
+  const user = Api.getUser();
+  if (!user) {
+    window.location.href = 'login.html';
+    return;
+  }
+
+  // 顶部用户信息
+  const topUserInfo = document.getElementById('topUserInfo');
+  if (topUserInfo) {
+    const roleMap = { ADMIN: '管理员', TEACHER: '教师', STUDENT: '学生' };
+    topUserInfo.innerHTML = `<span>👤 ${user.nickname || user.username} (${roleMap[user.role] || user.role})</span><button class="logout-btn" onclick="doLogout()">退出登录</button>`;
+  }
+
+  // 拖拽上传事件
+  setupDragDrop();
+})();
+
+// ===== 退出登录 =====
+function doLogout() {
+  Api.logout();
+  window.location.href = 'login.html';
+}
+
+// ===== 步骤导航 =====
+function go(n) {
+  if (n === 2 && !selectedMajor) {
+    toast('err', '请先选择资源大类');
+    return;
+  }
+  if (n === 3) {
+    if (!validateInfo()) {
+      return;
+    }
+  }
+
+  currentStep = n;
+
+  // 面板切换
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  document.getElementById('panel' + n).classList.add('on');
+
+  // 步骤指示器
+  updateSteps(n);
+
+  // 进入面板2时加载数据
+  if (n === 2 && selectedMajor) {
+    loadCategoriesAndTags();
+    updateMajorDisplay();
+  }
+}
+
+function updateSteps(active) {
+  for (let i = 1; i <= 3; i++) {
+    const dot = document.getElementById('stepDot' + i);
+    dot.classList.remove('here', 'done');
+    if (i < active) dot.classList.add('done');
+    if (i === active) dot.classList.add('here');
+    if (i < active) {
+      dot.querySelector('.circle').textContent = '✓';
+    } else {
+      dot.querySelector('.circle').textContent = i;
+    }
+  }
+  const con1 = document.getElementById('stepCon1');
+  const con2 = document.getElementById('stepCon2');
+  con1.classList.toggle('done', active > 1);
+  con2.classList.toggle('done', active > 2);
+
+  // 滚动到顶部
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===== 面板1：选择大类 =====
+function pickMajor(major) {
+  selectedMajor = major;
+  // UI
+  document.querySelectorAll('.major-card').forEach(c => c.classList.remove('picked'));
+  document.getElementById(major === 'EDUCATION_TECH' ? 'majorET' : 'majorDM').classList.add('picked');
+  document.getElementById('btnNext1').disabled = false;
+}
+
+// ===== 面板2：加载分类和标签 =====
+async function loadCategoriesAndTags() {
+  try {
+    // 加载分类
+    const catRes = await Api.get('/categories');
+    const cats = catRes.data || [];
+    const sel = document.getElementById('resCategory');
+    sel.innerHTML = '<option value="">请选择分类</option>';
+    cats.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = c.name;
+      sel.appendChild(opt);
+    });
+
+    // 加载标签
+    const tagRes = await Api.get('/tags', { majorCategory: selectedMajor });
+    const tags = tagRes.data || [];
+    const grid = document.getElementById('tagGrid');
+    if (tags.length === 0) {
+      grid.innerHTML = '<span style="font-size:13px;color:var(--text-l);padding:7px 0">暂无标签</span>';
+      return;
+    }
+    grid.innerHTML = tags.map(t =>
+      `<span class="tag-chip" data-id="${t.id}" onclick="this.classList.toggle('on')">${t.name}</span>`
+    ).join('');
+  } catch (err) {
+    toast('err', err.message || '加载分类/标签失败');
+  }
+}
+
+function updateMajorDisplay() {
+  const display = document.getElementById('majorDisplay');
+  display.value = selectedMajor === 'EDUCATION_TECH' ? '教育技术' : '数字媒体艺术';
+}
+
+// ===== 表单检验 =====
+function validateInfo() {
+  const title = document.getElementById('resTitle').value.trim();
+  if (!title) {
+    toast('err', '请输入资源标题');
+    document.getElementById('resTitle').focus();
+    return false;
+  }
+  const cat = document.getElementById('resCategory').value;
+  if (!cat) {
+    toast('err', '请选择所属分类');
+    document.getElementById('resCategory').focus();
+    return false;
+  }
+  return true;
+}
+
+function updateCharCount() {
+  const len = document.getElementById('resDesc').value.length;
+  document.getElementById('charCount').textContent = len + ' / 500';
+  if (len > 480) {
+    document.getElementById('charCount').style.color = 'var(--red)';
+  } else {
+    document.getElementById('charCount').style.color = 'var(--text-l)';
+  }
+}
+
+function getSelectedTagIds() {
+  const chips = document.querySelectorAll('#tagGrid .tag-chip.on');
+  return Array.from(chips).map(c => c.dataset.id);
+}
+
+// ===== 面板3：文件上传 =====
+function setupDragDrop() {
+  const dz = document.getElementById('dropZone');
+
+  dz.addEventListener('dragover', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    dz.classList.add('drag-over');
+  });
+
+  dz.addEventListener('dragleave', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    dz.classList.remove('drag-over');
+  });
+
+  dz.addEventListener('drop', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    dz.classList.remove('drag-over');
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+      handleFileSelect(files[0]);
+    }
+  });
+}
+
+function handleFileSelect(file) {
+  if (!file) return;
+
+  const maxSize = 100 * 1024 * 1024; // 100MB
+  if (file.size > maxSize) {
+    toast('err', '文件大小不能超过 100MB');
+    return;
+  }
+
+  selectedFile = file;
+
+  // 显示文件卡片
+  document.getElementById('fcName').textContent = file.name;
+  document.getElementById('fcSize').textContent = formatSize(file.size);
+  document.getElementById('fileCard').style.display = 'block';
+
+  // 文件图标
+  const ext = file.name.split('.').pop().toLowerCase();
+  const iconMap = { pdf: '📕', doc: '📘', docx: '📘', ppt: '📊', pptx: '📊', mp4: '🎬', avi: '🎬', mov: '🎬', png: '🖼', jpg: '🖼', jpeg: '🖼', gif: '🖼', zip: '📦', rar: '📦', mp3: '🎵', wav: '🎵' };
+  document.getElementById('fcIcon').textContent = iconMap[ext] || '📄';
+
+  // 启用提交按钮
+  document.getElementById('btnDraft').disabled = false;
+  document.getElementById('btnSubmit').disabled = false;
+
+  // 重置进度和成功
+  document.getElementById('progressWrap').style.display = 'none';
+  document.getElementById('successCard').style.display = 'none';
+  document.getElementById('submitActions').style.display = 'flex';
+  document.getElementById('dropZone').style.display = 'block';
+}
+
+function removeFile() {
+  selectedFile = null;
+  document.getElementById('fileCard').style.display = 'none';
+  document.getElementById('fileInput').value = '';
+  document.getElementById('btnDraft').disabled = true;
+  document.getElementById('btnSubmit').disabled = true;
+  document.getElementById('progressWrap').style.display = 'none';
+  document.getElementById('successCard').style.display = 'none';
+  document.getElementById('submitActions').style.display = 'flex';
+  document.getElementById('dropZone').style.display = 'block';
+  document.getElementById('dropZone').classList.remove('drag-over');
+}
+
+// ===== 提交上传 =====
+async function submitUpload(status) {
+  if (!selectedFile) {
+    toast('err', '请先选择文件');
+    return;
+  }
+
+  const title = document.getElementById('resTitle').value.trim();
+  const description = document.getElementById('resDesc').value.trim();
+  const categoryId = document.getElementById('resCategory').value;
+  const tagIds = getSelectedTagIds().join(',');
+
+  // 禁用按钮
+  document.getElementById('btnDraft').disabled = true;
+  document.getElementById('btnSubmit').disabled = true;
+
+  // 显示进度条
+  document.getElementById('dropZone').style.display = 'none';
+  document.getElementById('progressWrap').style.display = 'block';
+  document.getElementById('progressFill').style.width = '0%';
+  document.getElementById('progressText').textContent = '0%';
+
+  const formData = new FormData();
+  formData.append('file', selectedFile);
+  formData.append('title', title);
+  formData.append('description', description);
+  formData.append('categoryId', categoryId);
+  formData.append('tagIds', tagIds);
+  formData.append('majorCategory', selectedMajor);
+  formData.append('status', status);
+
+  try {
+    const res = await Api.upload('/resources/upload', formData, percent => {
+      document.getElementById('progressFill').style.width = percent + '%';
+      document.getElementById('progressText').textContent = percent + '%';
+    });
+
+    // 上传成功
+    document.getElementById('progressWrap').style.display = 'none';
+    document.getElementById('fileCard').style.display = 'none';
+    document.getElementById('submitActions').style.display = 'none';
+
+    const successCard = document.getElementById('successCard');
+    successCard.style.display = 'block';
+    successCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+
+    if (status === 'DRAFT') {
+      document.getElementById('successTitle').textContent = '草稿保存成功！';
+    } else {
+      document.getElementById('successTitle').textContent = '提交成功！';
+    }
+
+    const info = document.getElementById('successInfo');
+    info.innerHTML = `
+      <div>📌 <strong>标题：</strong>${title}</div>
+      <div>📂 <strong>大类：</strong>${selectedMajor === 'EDUCATION_TECH' ? '教育技术' : '数字媒体艺术'}</div>
+      <div>📄 <strong>文件：</strong>${selectedFile.name} (${formatSize(selectedFile.size)})</div>
+      <div>🔖 <strong>状态：</strong>${status === 'DRAFT' ? '草稿' : '待审核'}</div>
+    `;
+
+    toast('ok', status === 'DRAFT' ? '草稿保存成功！' : '提交审核成功！请等待管理员审核');
+  } catch (err) {
+    toast('err', err.message || '上传失败');
+    document.getElementById('progressWrap').style.display = 'none';
+    document.getElementById('dropZone').style.display = 'block';
+    document.getElementById('btnDraft').disabled = false;
+    document.getElementById('btnSubmit').disabled = false;
+  }
+}
+
+// ===== 重置表单继续上传 =====
+function resetUpload() {
+  currentStep = 1;
+  selectedMajor = null;
+  selectedFile = null;
+
+  document.querySelectorAll('.major-card').forEach(c => c.classList.remove('picked'));
+  document.getElementById('btnNext1').disabled = true;
+  document.getElementById('resTitle').value = '';
+  document.getElementById('resDesc').value = '';
+  document.getElementById('resCategory').innerHTML = '<option value="">请选择分类</option>';
+  document.getElementById('tagGrid').innerHTML = '<span style="font-size:13px;color:var(--text-l);padding:7px 0">加载中…</span>';
+  document.getElementById('majorDisplay').value = '';
+  document.getElementById('charCount').textContent = '0 / 500';
+  document.getElementById('fileCard').style.display = 'none';
+  document.getElementById('fileInput').value = '';
+  document.getElementById('progressWrap').style.display = 'none';
+  document.getElementById('successCard').style.display = 'none';
+  document.getElementById('submitActions').style.display = 'flex';
+  document.getElementById('dropZone').style.display = 'block';
+  document.getElementById('btnDraft').disabled = true;
+  document.getElementById('btnSubmit').disabled = true;
+
+  go(1);
+}
+</script>
+</body>
+</html>

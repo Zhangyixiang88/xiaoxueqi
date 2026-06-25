@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI PPT 设计 — 教学资源平台</title>
+<style>
+:root {
+  --primary:#1A56A5;--primary-d:#0F3D7A;--primary-l:#E8F0FA;
+  --red:#C41230;--gold:#D4A017;--gold-l:#FFF8E8;
+  --text:#222;--text-s:#555;--text-l:#999;
+  --bg:#F3F4F7;--white:#FFF;--border:#E2E5EA;--border-l:#EFF1F5;--ok:#3C9D4E;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft YaHei","微软雅黑","PingFang SC",sans-serif;font-size:14px;line-height:1.65;color:var(--text);background:var(--bg);min-height:100vh}
+
+.top-bar{background:#F0F1F5;border-bottom:1px solid var(--border);height:36px;line-height:36px;font-size:12px;color:var(--text-s);display:flex;justify-content:space-between;padding:0 40px}
+.top-bar a{color:var(--text-s);text-decoration:none;margin-left:16px}
+
+.logo-bar{background:var(--white);padding:12px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.logo-bar .logo-wrap{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo-bar .logo-icon{width:42px;height:42px;background:var(--primary);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff}
+.logo-bar h1{font-size:18px;font-weight:700;color:var(--primary);letter-spacing:1px}
+.logo-bar .sub{font-size:11px;color:var(--text-l);margin-left:6px;font-weight:400}
+.logo-bar .back-link{display:flex;align-items:center;gap:6px;color:var(--text-s);text-decoration:none;font-size:13px}
+
+.page{max-width:900px;margin:0 auto;padding:30px 40px 60px}
+
+.steps-row{display:flex;align-items:center;justify-content:center;margin-bottom:40px}
+.step-dot{display:flex;flex-direction:column;align-items:center;gap:8px}
+.step-dot .circle{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;transition:all 0.3s;background:var(--white);border:2px solid var(--border);color:var(--text-l)}
+.step-dot.here .circle{background:var(--primary);border-color:var(--primary);color:#fff;box-shadow:0 0 0 6px rgba(26,86,165,0.1)}
+.step-dot.done .circle{background:var(--ok);border-color:var(--ok);color:#fff}
+.step-dot .label{font-size:12px;color:var(--text-l);font-weight:500}
+.step-dot.here .label{color:var(--primary);font-weight:700}
+.step-dot.done .label{color:var(--ok)}
+.step-connector{width:100px;height:2px;background:var(--border);margin:0 8px 24px;transition:background 0.4s}
+.step-connector.done{background:var(--ok)}
+
+.panel{display:none}
+.panel.on{display:block;animation:in 0.35s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+.works-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.work-card{display:flex;gap:14px;align-items:center;padding:18px;border:2px solid var(--border);border-radius:6px;background:var(--white);cursor:pointer;transition:all 0.25s}
+.work-card:hover{border-color:var(--primary);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,0.06)}
+.work-card.picked{border-color:var(--primary);background:var(--primary-l)}
+.work-card .thumb{width:64px;height:64px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:26px}
+.work-card .info{flex:1}.work-card .info h4{font-size:14px;font-weight:600;margin-bottom:2px}
+.work-card .info .sub{font-size:11px;color:var(--text-l)}
+.work-card .check-ring{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;transition:all 0.3s;position:relative}
+.work-card.picked .check-ring{background:var(--primary);border-color:var(--primary)}
+.work-card.picked .check-ring::after{content:'✓';color:#fff;font-size:13px;font-weight:700;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.select-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-radius:4px;background:var(--primary-l);font-size:13px;color:var(--primary);margin-bottom:14px;font-weight:600}
+
+.param-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 24px}
+.fld{margin-bottom:18px}
+.fld label{display:block;font-size:13px;font-weight:600;color:var(--text-s);margin-bottom:6px}
+.fld input{width:100%;height:44px;padding:0 14px;border:1px solid var(--border);border-radius:4px;font-family:inherit;font-size:14px;outline:none;transition:all 0.2s;color:var(--text)}
+.fld input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,86,165,0.08)}
+.page-pills{display:flex;gap:8px}
+.page-pill{flex:1;text-align:center;padding:12px 0;border:1px solid var(--border);border-radius:4px;font-size:14px;font-weight:600;color:var(--text-s);background:var(--white);cursor:pointer;transition:all 0.2s;user-select:none}
+.page-pill:hover{border-color:var(--primary);color:var(--primary)}
+.page-pill.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.style-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.style-card{padding:20px;text-align:center;border:2px solid var(--border);border-radius:6px;background:var(--white);cursor:pointer;transition:all 0.25s}
+.style-card:hover{border-color:var(--primary);transform:translateY(-2px)}
+.style-card.on{border-color:var(--primary);background:var(--primary-l)}
+.style-card .preview{height:64px;border-radius:4px;margin-bottom:10px;display:flex;align-items:center;justify-content:center}
+.style-card h4{font-size:14px;font-weight:600;margin-bottom:2px}
+.style-card p{font-size:11px;color:var(--text-l)}
+
+.gen-card{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:32px;text-align:center}
+.gen-card .gen-icon{width:64px;height:64px;border-radius:50%;background:var(--primary-l);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:28px}
+.gen-card h3{font-size:20px;font-weight:700;margin-bottom:6px}
+.gen-card .gen-sum{font-size:14px;color:var(--text-s);margin-bottom:24px}
+.gen-steps{max-width:360px;margin:0 auto 22px}
+.gen-step{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border-l);font-size:14px;transition:all 0.3s}
+.gen-step:last-child{border-bottom:none}
+.gen-step .indicator{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all 0.3s}
+.gen-step.running{color:var(--primary)}.gen-step.running .indicator{border-color:var(--primary);color:var(--primary);animation:spin 1s linear infinite}
+.gen-step.done{color:var(--ok)}.gen-step.done .indicator{background:var(--ok);border-color:var(--ok);color:#fff}
+@keyframes spin{to{transform:rotate(360deg)}}
+.gen-step .step-text{font-weight:500}.gen-step .step-detail{font-size:12px;color:var(--text-l);margin-top:1px}
+.gen-estimate{font-size:12px;color:var(--text-l);margin-top:10px}
+
+.result-card{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:40px 28px;text-align:center;display:none;animation:resIn 0.5s ease-out}
+@keyframes resIn{from{opacity:0;transform:scale(0.92) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.result-card .big-icon{font-size:52px;margin-bottom:16px}
+.result-card h3{font-size:22px;font-weight:700;margin-bottom:6px}
+.result-card .res-meta{font-size:14px;color:var(--text-s);margin-bottom:24px}
+.slide-thumbs{display:flex;gap:10px;justify-content:center;margin-bottom:24px}
+.slide-thumb{width:76px;aspect-ratio:16/9;border-radius:4px;border:1px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:18px;transition:all 0.2s}
+.slide-thumb:hover{transform:translateY(-3px);box-shadow:0 4px 12px rgba(0,0,0,0.08)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:42px;padding:0 24px;border-radius:4px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all 0.2s}
+.btn-fill{background:var(--primary);color:#fff}.btn-fill:hover{background:var(--primary-d)}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:#A01020}
+.btn-ghost{background:var(--white);border:1px solid var(--border);color:var(--text-s)}
+.btn-ghost:hover{border-color:var(--primary);color:var(--primary)}
+.btn-lg{height:50px;padding:0 34px;font-size:16px}
+.btn:disabled{opacity:0.5;cursor:not-allowed;pointer-events:none}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:24px;padding-top:18px;border-top:1px solid var(--border)}
+.actions .spacer{flex:1}
+
+.footer-bar{background:#1A2B3C;text-align:center;padding:16px 40px;color:rgba(255,255,255,0.5);font-size:11px;margin-top:40px}
+</style>
+</head>
+<body>
+
+<div class="top-bar"><span>🏫 教育技术 · 数字媒体艺术专业教学资源平台</span><span><a href="#">关于我们</a><a href="#">帮助中心</a></span></div>
+
+<div class="logo-bar">
+  <a href="index.html" class="logo-wrap"><div class="logo-icon">📘</div><h1>教学资源平台<span class="sub">| EduResource</span></h1></a>
+  <a href="index.html" class="back-link">← 返回首页</a>
+</div>
+
+<div class="page">
+  <div class="steps-row">
+    <div class="step-dot here" data-s="1"><div class="circle">1</div><span class="label">选择作品</span></div>
+    <div class="step-connector" id="conn1"></div>
+    <div class="step-dot" data-s="2"><div class="circle">2</div><span class="label">设置参数</span></div>
+    <div class="step-connector" id="conn2"></div>
+    <div class="step-dot" data-s="3"><div class="circle">3</div><span class="label">生成 PPT</span></div>
+  </div>
+
+  <div class="panel on" id="p1">
+    <div class="select-bar"><span>已选择 <strong id="sc">0</strong> 个作品</span><span style="font-size:12px">最少需选 1 个</span></div>
+    <div class="works-grid" id="wl">
+      <div class="work-card" onclick="tw(this)" data-title="智慧校园"><div class="check-ring"></div><div class="thumb" style="background:#E8ECF1">📚</div><div class="info"><h4>智慧校园 — 数字化学习空间设计</h4><div class="sub">UI设计 · 数字媒体艺术 · 已发布</div></div></div>
+      <div class="work-card" onclick="tw(this)" data-title="传统纹样"><div class="check-ring"></div><div class="thumb" style="background:#F5EDE4">🎨</div><div class="info"><h4>传统纹样再设计 — 文化传承与创新</h4><div class="sub">数字绘画 · 数字媒体艺术 · 已发布</div></div></div>
+      <div class="work-card" onclick="tw(this)" data-title="3D场景"><div class="check-ring"></div><div class="thumb" style="background:#E8EEF0">🎬</div><div class="info"><h4>3D 场景搭建 — 江南水乡</h4><div class="sub">3D建模 · 数字媒体艺术 · 已发布</div></div></div>
+      <div class="work-card" onclick="tw(this)" data-title="项目式学习"><div class="check-ring"></div><div class="thumb" style="background:#E8F0EB">📝</div><div class="info"><h4>项目式学习教学设计方案</h4><div class="sub">教案设计 · 教育技术 · 已发布</div></div></div>
+    </div>
+    <div class="actions"><div class="spacer"></div><button class="btn btn-fill" id="b1" disabled onclick="go(2)">下一步 →</button></div>
+  </div>
+
+  <div class="panel" id="p2">
+    <div class="param-grid">
+      <div class="fld"><label>PPT 标题</label><input type="text" id="pt" placeholder="输入你的 PPT 标题" oninput="chk2()"></div>
+      <div class="fld"><label>页数</label><div class="page-pills"><span class="page-pill on" onclick="pp(this,5)">5</span><span class="page-pill" onclick="pp(this,10)">10</span><span class="page-pill" onclick="pp(this,15)">15</span><span class="page-pill" onclick="pp(this,20)">20</span></div></div>
+    </div>
+    <div class="fld"><label>风格</label><div class="style-cards">
+      <div class="style-card on" onclick="ps(this,'academic')"><div class="preview" style="background:linear-gradient(135deg,#E8EDF4,#DCE3EC)"><svg width="50" height="26"><rect x="6" y="5" width="38" height="3" rx="1.5" fill="#1A56A5" opacity=".5"/><rect x="6" y="12" width="28" height="2" rx="1" fill="#888" opacity=".35"/><rect x="6" y="17" width="34" height="2" rx="1" fill="#888" opacity=".35"/></svg></div><h4>学术严谨</h4><p>结构化编排</p></div>
+      <div class="style-card" onclick="ps(this,'creative')"><div class="preview" style="background:linear-gradient(135deg,#F5EDE4,#E8D5C0)"><svg width="50" height="26"><circle cx="10" cy="13" r="6" fill="#D4A017" opacity=".5"/><rect x="20" y="9" width="24" height="3" rx="1.5" fill="#222" opacity=".45"/><rect x="22" y="15" width="17" height="2" rx="1" fill="#888" opacity=".35"/></svg></div><h4>创意设计</h4><p>视觉表达</p></div>
+      <div class="style-card" onclick="ps(this,'minimal')"><div class="preview" style="background:linear-gradient(135deg,#F5F6F8,#EDEEF2)"><svg width="50" height="26"><rect x="14" y="11" width="22" height="2" rx="1" fill="#222" opacity=".6"/><rect x="10" y="15" width="30" height="1.5" rx=".75" fill="#888" opacity=".25"/></svg></div><h4>简约现代</h4><p>透气留白</p></div>
+    </div></div>
+    <div class="actions"><button class="btn btn-ghost" onclick="go(1)">← 上一步</button><div class="spacer"></div><button class="btn btn-fill" id="b2" disabled onclick="go(3)">下一步 →</button></div>
+  </div>
+
+  <div class="panel" id="p3">
+    <div class="gen-card" id="genCard">
+      <div class="gen-icon">✨</div>
+      <h3>准备生成</h3>
+      <div class="gen-sum">基于 <strong id="sw">2</strong> 个作品 · <strong id="sp">10</strong> 页 · <strong id="ss">学术严谨</strong> 风格</div>
+      <div class="gen-steps">
+        <div class="gen-step" id="gs1"><span class="indicator">1</span><div><div class="step-text">分析作品内容</div><div class="step-detail">提取关键信息与视觉元素</div></div></div>
+        <div class="gen-step" id="gs2"><span class="indicator">2</span><div><div class="step-text">AI 生成内容</div><div class="step-detail">DeepSeek 大模型编排文案与布局</div></div></div>
+        <div class="gen-step" id="gs3"><span class="indicator">3</span><div><div class="step-text">渲染 PPTX</div><div class="step-detail">生成可编辑的演示文稿文件</div></div></div>
+      </div>
+      <button class="btn btn-red btn-lg" id="gbn" onclick="start()">开始生成</button>
+      <div class="gen-estimate" id="ge">预计耗时 15 - 30 秒</div>
+    </div>
+
+    <div class="result-card" id="rb">
+      <div class="big-icon">📄</div>
+      <h3>PPT 生成完成</h3>
+      <div class="res-meta">共 <strong id="rp">10</strong> 页 · <strong id="rstyle">学术严谨</strong> 风格</div>
+      <div class="slide-thumbs"><div class="slide-thumb">📝</div><div class="slide-thumb">📊</div><div class="slide-thumb">🎨</div><div class="slide-thumb">📋</div><div class="slide-thumb">✨</div></div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-fill btn-lg" onclick="this.innerHTML='⏳ 下载中...';setTimeout(()=>this.innerHTML='📥 下载 PPTX',2000)">📥 下载 PPTX</button>
+        <label style="font-size:13px;color:var(--text-s);display:flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" checked style="accent-color:var(--primary)"> 保存到个人主页</label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-bar"><p>教学资源管理与智能推荐系统 &copy; 2026</p></div>
+
+<script>
+let s=1,pc=10,style='academic',styleName='学术严谨';
+function tw(el){el.classList.toggle('picked');const n=document.querySelectorAll('#wl .picked').length;document.getElementById('sc').textContent=n;document.getElementById('b1').disabled=n<1}
+function pp(el,n){document.querySelectorAll('.page-pill').forEach(o=>o.classList.remove('on'));el.classList.add('on');pc=n}
+function ps(el,st){document.querySelectorAll('.style-card').forEach(o=>o.classList.remove('on'));el.classList.add('on');style=st;styleName=el.querySelector('h4').textContent}
+function go(n){s=n;document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));document.getElementById('p'+n).classList.add('on');document.querySelectorAll('.step-dot').forEach(el=>{const i=parseInt(el.dataset.s);el.classList.remove('here','done');if(i<n){el.classList.add('done');el.querySelector('.circle').textContent='✓'}if(i===n){el.classList.add('here');el.querySelector('.circle').textContent=i}if(i>n)el.querySelector('.circle').textContent=i});document.getElementById('conn1').classList.toggle('done',n>1);document.getElementById('conn2').classList.toggle('done',n>2);if(n===3){const sel=document.querySelectorAll('#wl .picked').length;document.getElementById('sw').textContent=sel;document.getElementById('sp').textContent=pc;document.getElementById('ss').textContent=styleName;document.getElementById('rb').style.display='none';document.getElementById('genCard').style.display='';document.getElementById('gbn').disabled=false;document.getElementById('gbn').textContent='开始生成';['gs1','gs2','gs3'].forEach(id=>{const el=document.getElementById(id);el.classList.remove('running','done');el.querySelector('.indicator').textContent=id==='gs1'?'1':id==='gs2'?'2':'3'})}}
+function chk2(){document.getElementById('b2').disabled=!document.getElementById('pt').value.trim()}
+function start(){const btn=document.getElementById('gbn');btn.disabled=true;btn.textContent='生成中...';document.getElementById('ge').textContent='正在连接 DeepSeek...';const st=[{el:document.getElementById('gs1'),d:800},{el:document.getElementById('gs2'),d:2200},{el:document.getElementById('gs3'),d:3600}];st.forEach(({el,d})=>{setTimeout(()=>{el.classList.add('running');el.querySelector('.indicator').textContent='⟳'},d-150);setTimeout(()=>{el.classList.remove('running');el.classList.add('done');el.querySelector('.indicator').textContent='✓'},d+600)});setTimeout(()=>document.getElementById('ge').textContent='AI 模型推理中...',1400);setTimeout(()=>document.getElementById('ge').textContent='渲染幻灯片布局...',2600);setTimeout(()=>{document.getElementById('genCard').style.display='none';const rb=document.getElementById('rb');rb.style.display='block';rb.style.animation='none';rb.offsetHeight;rb.style.animation='';document.getElementById('rp').textContent=pc;document.getElementById('rstyle').textContent=styleName;document.querySelectorAll('.step-dot').forEach(el=>{el.classList.add('done');el.querySelector('.circle').textContent='✓'});document.getElementById('conn1').classList.add('done');document.getElementById('conn2').classList.add('done')},4800)}
+</script>
+</body>
+</html>

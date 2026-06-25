@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI PPT 设计 — 教学资源平台</title>
+<link rel="stylesheet" href="css/common.css">
+<script src="js/api.js"></script>
+<style>
+/* ===== 作品选择网格 ===== */
+.works-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;max-height:480px;overflow-y:auto}
+.works-grid::-webkit-scrollbar{width:6px}
+.works-grid::-webkit-scrollbar-thumb{background:#ccc;border-radius:3px}
+.work-card{display:flex;gap:14px;align-items:center;padding:18px;border:2px solid var(--border);border-radius:6px;background:var(--white);cursor:pointer;transition:all 0.25s}
+.work-card:hover{border-color:var(--primary);transform:translateY(-2px);box-shadow:0 6px 20px rgba(0,0,0,0.06)}
+.work-card.picked{border-color:var(--primary);background:var(--primary-l)}
+.work-card .thumb{width:64px;height:64px;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:26px;background-size:cover;background-position:center}
+.work-card .info{flex:1;min-width:0}
+.work-card .info h4{font-size:14px;font-weight:600;margin-bottom:2px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.work-card .info .sub{font-size:11px;color:var(--text-l)}
+.work-card .check-ring{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;transition:all 0.3s;position:relative}
+.work-card.picked .check-ring{background:var(--primary);border-color:var(--primary)}
+.work-card.picked .check-ring::after{content:'✓';color:#fff;font-size:13px;font-weight:700;position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.select-bar{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border-radius:4px;background:var(--primary-l);font-size:13px;color:var(--primary);margin-bottom:14px;font-weight:600}
+
+/* ===== 参数设置面板 ===== */
+.param-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 24px}
+.page-pills{display:flex;gap:8px}
+.page-pill{flex:1;text-align:center;padding:12px 0;border:1px solid var(--border);border-radius:4px;font-size:14px;font-weight:600;color:var(--text-s);background:var(--white);cursor:pointer;transition:all 0.2s;user-select:none}
+.page-pill:hover{border-color:var(--primary);color:var(--primary)}
+.page-pill.on{background:var(--primary);color:#fff;border-color:var(--primary)}
+.style-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.style-card{padding:20px;text-align:center;border:2px solid var(--border);border-radius:6px;background:var(--white);cursor:pointer;transition:all 0.25s}
+.style-card:hover{border-color:var(--primary);transform:translateY(-2px)}
+.style-card.on{border-color:var(--primary);background:var(--primary-l)}
+.style-card .preview{height:64px;border-radius:4px;margin-bottom:10px;display:flex;align-items:center;justify-content:center}
+.style-card h4{font-size:14px;font-weight:600;margin-bottom:2px}
+.style-card p{font-size:11px;color:var(--text-l)}
+
+/* ===== 生成面板 ===== */
+.gen-card{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:32px;text-align:center}
+.gen-card .gen-icon{width:64px;height:64px;border-radius:50%;background:var(--primary-l);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;font-size:28px}
+.gen-card h3{font-size:20px;font-weight:700;margin-bottom:6px}
+.gen-card .gen-sum{font-size:14px;color:var(--text-s);margin-bottom:24px}
+.gen-steps{max-width:360px;margin:0 auto 22px}
+.gen-step{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border-l);font-size:14px;transition:all 0.3s}
+.gen-step:last-child{border-bottom:none}
+.gen-step .indicator{width:26px;height:26px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all 0.3s}
+.gen-step.running{color:var(--primary)}
+.gen-step.running .indicator{border-color:var(--primary);color:var(--primary);animation:stepSpin 1s linear infinite}
+.gen-step.done{color:var(--ok)}
+.gen-step.done .indicator{background:var(--ok);border-color:var(--ok);color:#fff}
+@keyframes stepSpin{to{transform:rotate(360deg)}}
+.gen-step .step-text{font-weight:500}
+.gen-step .step-detail{font-size:12px;color:var(--text-l);margin-top:1px}
+.gen-estimate{font-size:12px;color:var(--text-l);margin-top:10px}
+.gen-error{font-size:13px;color:var(--red);margin-top:12px;display:none}
+
+/* ===== 结果卡片 ===== */
+.result-card{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:40px 28px;text-align:center;display:none;animation:resIn 0.5s ease-out}
+@keyframes resIn{from{opacity:0;transform:scale(0.92) translateY(14px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.result-card .big-icon{font-size:52px;margin-bottom:16px}
+.result-card h3{font-size:22px;font-weight:700;margin-bottom:6px}
+.result-card .res-meta{font-size:14px;color:var(--text-s);margin-bottom:24px}
+.slide-thumbs{display:flex;gap:10px;justify-content:center;margin-bottom:24px;flex-wrap:wrap}
+.slide-thumb{width:76px;aspect-ratio:16/9;border-radius:4px;border:1px solid var(--border);background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:18px;transition:all 0.2s;flex-shrink:0}
+.slide-thumb:hover{transform:translateY(-3px);box-shadow:0 4px 12px rgba(0,0,0,0.08)}
+</style>
+</head>
+<body>
+
+<!-- 顶部通栏 -->
+<div class="top-bar">
+  <span>🏫 教育技术 · 数字媒体艺术专业教学资源平台</span>
+  <span><a href="#">关于我们</a><a href="#">帮助中心</a></span>
+</div>
+
+<!-- Logo区 -->
+<div class="logo-bar">
+  <a href="index.html" class="logo-wrap">
+    <div class="logo-icon">📘</div>
+    <h1>教学资源平台<span class="sub">| EduResource</span></h1>
+  </a>
+  <a href="index.html" class="back-link" style="display:flex;align-items:center;gap:6px;color:var(--text-s);text-decoration:none;font-size:13px">← 返回首页</a>
+</div>
+
+<!-- 页面内容 -->
+<div class="page">
+  <!-- 步骤指示器 -->
+  <div class="steps-row">
+    <div class="step-dot here" data-s="1"><div class="circle">1</div><span class="label">选择作品</span></div>
+    <div class="step-connector" id="conn1"></div>
+    <div class="step-dot" data-s="2"><div class="circle">2</div><span class="label">设置参数</span></div>
+    <div class="step-connector" id="conn2"></div>
+    <div class="step-dot" data-s="3"><div class="circle">3</div><span class="label">生成 PPT</span></div>
+  </div>
+
+  <!-- Panel 1: 选择作品 -->
+  <div class="panel on" id="p1">
+    <div class="select-bar">
+      <span>已选择 <strong id="sc">0</strong> 个作品</span>
+      <span style="font-size:12px">最少需选 1 个</span>
+    </div>
+    <div class="works-grid" id="wl">
+      <div class="loading">加载作品中...</div>
+    </div>
+    <div class="actions">
+      <div class="spacer"></div>
+      <button class="btn btn-fill" id="b1" disabled onclick="go(2)">下一步 →</button>
+    </div>
+  </div>
+
+  <!-- Panel 2: 设置参数 -->
+  <div class="panel" id="p2">
+    <div class="param-grid">
+      <div class="fld">
+        <label>PPT 标题</label>
+        <input type="text" id="pt" placeholder="输入你的 PPT 标题" oninput="chk2()">
+      </div>
+      <div class="fld">
+        <label>页数</label>
+        <div class="page-pills">
+          <span class="page-pill on" onclick="pp(this,5)">5</span>
+          <span class="page-pill" onclick="pp(this,10)">10</span>
+          <span class="page-pill" onclick="pp(this,15)">15</span>
+          <span class="page-pill" onclick="pp(this,20)">20</span>
+        </div>
+      </div>
+    </div>
+    <div class="fld">
+      <label>风格</label>
+      <div class="style-cards">
+        <div class="style-card on" onclick="ps(this,'学术严谨')">
+          <div class="preview" style="background:linear-gradient(135deg,#E8EDF4,#DCE3EC)">
+            <svg width="50" height="26"><rect x="6" y="6" width="38" height="3" rx="1.5" fill="#1A56A5" opacity=".5"/><rect x="6" y="13" width="28" height="2" rx="1" fill="#888" opacity=".35"/><rect x="6" y="18" width="34" height="2" rx="1" fill="#888" opacity=".35"/></svg>
+          </div>
+          <h4>学术严谨</h4><p>结构化编排</p>
+        </div>
+        <div class="style-card" onclick="ps(this,'创意设计')">
+          <div class="preview" style="background:linear-gradient(135deg,#F5EDE4,#E8D5C0)">
+            <svg width="50" height="26"><circle cx="10" cy="13" r="6" fill="#D4A017" opacity=".5"/><rect x="20" y="9" width="24" height="3" rx="1.5" fill="#222" opacity=".45"/><rect x="22" y="15" width="17" height="2" rx="1" fill="#888" opacity=".35"/></svg>
+          </div>
+          <h4>创意设计</h4><p>视觉表达</p>
+        </div>
+        <div class="style-card" onclick="ps(this,'简约现代')">
+          <div class="preview" style="background:linear-gradient(135deg,#F5F6F8,#EDEEF2)">
+            <svg width="50" height="26"><rect x="14" y="12" width="22" height="2" rx="1" fill="#222" opacity=".6"/><rect x="10" y="16" width="30" height="1.5" rx=".75" fill="#888" opacity=".25"/></svg>
+          </div>
+          <h4>简约现代</h4><p>透气留白</p>
+        </div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn btn-ghost" onclick="go(1)">← 上一步</button>
+      <div class="spacer"></div>
+      <button class="btn btn-fill" id="b2" disabled onclick="go(3)">下一步 →</button>
+    </div>
+  </div>
+
+  <!-- Panel 3: 生成 PPT -->
+  <div class="panel" id="p3">
+    <div class="gen-card" id="genCard">
+      <div class="gen-icon">✨</div>
+      <h3>准备生成</h3>
+      <div class="gen-sum">
+        基于 <strong id="sw">0</strong> 个作品 · <strong id="sp">5</strong> 页 · <strong id="ss">学术严谨</strong> 风格
+      </div>
+      <div class="gen-steps">
+        <div class="gen-step" id="gs1">
+          <span class="indicator">1</span>
+          <div><div class="step-text">分析作品内容</div><div class="step-detail">提取关键信息与视觉元素</div></div>
+        </div>
+        <div class="gen-step" id="gs2">
+          <span class="indicator">2</span>
+          <div><div class="step-text">AI 生成内容</div><div class="step-detail">DeepSeek 大模型编排文案与布局</div></div>
+        </div>
+        <div class="gen-step" id="gs3">
+          <span class="indicator">3</span>
+          <div><div class="step-text">渲染 PPTX</div><div class="step-detail">生成可编辑的演示文稿文件</div></div>
+        </div>
+      </div>
+      <button class="btn btn-red btn-lg" id="gbn" onclick="startGen()">开始生成</button>
+      <div class="gen-estimate" id="ge">预计耗时 15 - 30 秒</div>
+      <div class="gen-error" id="gerr"></div>
+    </div>
+
+    <div class="result-card" id="rb">
+      <div class="big-icon">📄</div>
+      <h3>PPT 生成完成</h3>
+      <div class="res-meta">
+        共 <strong id="rp">5</strong> 页 · <strong id="rstyle">学术严谨</strong> 风格
+      </div>
+      <div class="slide-thumbs" id="thumbStrip">
+        <div class="slide-thumb">📝</div>
+        <div class="slide-thumb">📊</div>
+        <div class="slide-thumb">🎨</div>
+        <div class="slide-thumb">📋</div>
+        <div class="slide-thumb">✨</div>
+      </div>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;align-items:center">
+        <button class="btn btn-fill btn-lg" id="dbtn" onclick="downloadPpt()">📥 下载 PPTX</button>
+        <label style="font-size:13px;color:var(--text-s);display:flex;align-items:center;gap:5px;cursor:pointer">
+          <input type="checkbox" id="saveChk" checked style="accent-color:var(--primary)"> 保存到个人主页
+        </label>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer-bar"><p>教学资源管理与智能推荐系统 &copy; 2026</p></div>
+
+<script>
+// ===== 状态管理 =====
+let currentStep = 1;
+let pageCount = 5;
+let style = '学术严谨';
+let generatedPptId = null;
+
+// ===== 加载已发布作品列表 =====
+async function loadWorks() {
+  const grid = document.getElementById('wl');
+  try {
+    const resp = await Api.get('/works', { status: 'PUBLISHED', page: 0, size: 20 });
+    const works = resp.data.content || [];
+    if (works.length === 0) {
+      grid.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><p>暂无已发布作品</p></div>';
+      return;
+    }
+    grid.innerHTML = works.map(w => {
+      const catName = w.categoryName || w.workType || '作品';
+      let initials = (w.title || '作品')[0];
+      return `
+        <div class="work-card" data-id="${w.id}" data-title="${escapeHtml(w.title)}" onclick="toggleWork(this)">
+          <div class="check-ring"></div>
+          <div class="thumb" style="background:linear-gradient(135deg,#E8ECF1,#DCE3EC)">📄</div>
+          <div class="info">
+            <h4>${escapeHtml(w.title)}</h4>
+            <div class="sub">${escapeHtml(catName)} · 已发布</div>
+          </div>
+        </div>`;
+    }).join('');
+  } catch (err) {
+    grid.innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div><p>加载失败，请检查网络连接</p></div>';
+    console.error('加载作品列表失败:', err);
+  }
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ===== 作品选择 =====
+function toggleWork(el) {
+  el.classList.toggle('picked');
+  updateSelectCount();
+}
+
+function updateSelectCount() {
+  const n = document.querySelectorAll('#wl .picked').length;
+  document.getElementById('sc').textContent = n;
+  document.getElementById('b1').disabled = n < 1;
+}
+
+// ===== 页数选择 =====
+function pp(el, n) {
+  document.querySelectorAll('.page-pill').forEach(o => o.classList.remove('on'));
+  el.classList.add('on');
+  pageCount = n;
+}
+
+// ===== 风格选择 =====
+function ps(el, st) {
+  document.querySelectorAll('.style-card').forEach(o => o.classList.remove('on'));
+  el.classList.add('on');
+  style = st;
+}
+
+// ===== 步骤导航 =====
+function go(n) {
+  if (n === 3) {
+    // 生成摘要信息
+    const selCount = document.querySelectorAll('#wl .picked').length;
+    document.getElementById('sw').textContent = selCount;
+    document.getElementById('sp').textContent = pageCount;
+    document.getElementById('ss').textContent = style;
+
+    // 重置生成面板
+    document.getElementById('rb').style.display = 'none';
+    document.getElementById('genCard').style.display = '';
+    document.getElementById('gbn').disabled = false;
+    document.getElementById('gbn').textContent = '开始生成';
+    document.getElementById('ge').textContent = '预计耗时 15 - 30 秒';
+    document.getElementById('gerr').style.display = 'none';
+    ['gs1', 'gs2', 'gs3'].forEach(id => {
+      const el = document.getElementById(id);
+      el.classList.remove('running', 'done');
+      el.querySelector('.indicator').textContent = id === 'gs1' ? '1' : id === 'gs2' ? '2' : '3';
+    });
+  }
+
+  currentStep = n;
+
+  // 切换面板
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  document.getElementById('p' + n).classList.add('on');
+
+  // 更新步骤指示器
+  document.querySelectorAll('.step-dot').forEach(el => {
+    const i = parseInt(el.dataset.s);
+    el.classList.remove('here', 'done');
+    if (i < n) {
+      el.classList.add('done');
+      el.querySelector('.circle').textContent = '✓';
+    }
+    if (i === n) {
+      el.classList.add('here');
+      el.querySelector('.circle').textContent = i;
+    }
+    if (i > n) {
+      el.querySelector('.circle').textContent = i;
+    }
+  });
+  document.getElementById('conn1').classList.toggle('done', n > 1);
+  document.getElementById('conn2').classList.toggle('done', n > 2);
+}
+
+// ===== 参数校验 =====
+function chk2() {
+  document.getElementById('b2').disabled = !document.getElementById('pt').value.trim();
+}
+
+// ===== PPT 生成 =====
+async function startGen() {
+  const btn = document.getElementById('gbn');
+  const titleInput = document.getElementById('pt');
+
+  // 收集选中的作品 ID
+  const pickedCards = document.querySelectorAll('#wl .picked');
+  const workIds = Array.from(pickedCards).map(c => parseInt(c.dataset.id));
+
+  // 调用 API 生成 PPT
+  btn.disabled = true;
+  btn.textContent = '生成中...';
+  document.getElementById('ge').textContent = '正在连接 DeepSeek...';
+  document.getElementById('gerr').style.display = 'none';
+
+  // 动画进度
+  const st = [
+    { el: document.getElementById('gs1'), d: 800 },
+    { el: document.getElementById('gs2'), d: 2200 },
+    { el: document.getElementById('gs3'), d: 3600 }
+  ];
+  st.forEach(({ el, d }) => {
+    setTimeout(() => {
+      el.classList.add('running');
+      el.querySelector('.indicator').textContent = '⟳';
+    }, d - 150);
+  });
+
+  setTimeout(() => document.getElementById('ge').textContent = 'AI 模型推理中...', 1400);
+  setTimeout(() => document.getElementById('ge').textContent = '渲染幻灯片布局...', 2600);
+
+  try {
+    const resp = await Api.post('/ppt/generate', {
+      title: titleInput.value.trim(),
+      workIds: workIds,
+      pageCount: pageCount,
+      style: style
+    });
+
+    // 完成动画
+    st.forEach(({ el, d }) => {
+      setTimeout(() => {
+        el.classList.remove('running');
+        el.classList.add('done');
+        el.querySelector('.indicator').textContent = '✓';
+      }, d + 600);
+    });
+
+    setTimeout(() => {
+      generatedPptId = resp.data.id;
+      // 显示结果卡片
+      document.getElementById('genCard').style.display = 'none';
+      const rb = document.getElementById('rb');
+      rb.style.display = 'block';
+      rb.style.animation = 'none';
+      rb.offsetHeight;
+      rb.style.animation = '';
+      document.getElementById('rp').textContent = resp.data.pageCount || pageCount;
+      document.getElementById('rstyle').textContent = resp.data.style || style;
+
+      // 更新缩略图
+      updateThumbnails(resp.data.pageCount || pageCount);
+
+      // 更新步骤指示器为全部完成
+      document.querySelectorAll('.step-dot').forEach(el => {
+        el.classList.add('done');
+        el.querySelector('.circle').textContent = '✓';
+      });
+      document.getElementById('conn1').classList.add('done');
+      document.getElementById('conn2').classList.add('done');
+
+      document.getElementById('ge').textContent = '生成完成！';
+    }, 4800);
+
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = '重试';
+    document.getElementById('ge').textContent = '生成失败，请重试';
+    const gerr = document.getElementById('gerr');
+    gerr.textContent = err.message || '生成失败';
+    gerr.style.display = 'block';
+
+    // 重置步骤动画
+    st.forEach(({ el }) => {
+      el.classList.remove('running', 'done');
+      el.querySelector('.indicator').textContent = el === st[0].el ? '1' : el === st[1].el ? '2' : '3';
+    });
+  }
+}
+
+// ===== 缩略图 =====
+function updateThumbnails(pageCount) {
+  const strip = document.getElementById('thumbStrip');
+  const icons = ['📝', '📊', '🎨', '📋', '✨', '📐', '💡', '🔬', '📖', '🏆',
+                 '📌', '🎯', '🧩', '📈', '🔑', '🌟', '📑', '🖼️', '💎', '🎓'];
+  const count = Math.min(pageCount, icons.length);
+  let html = '';
+  for (let i = 0; i < count; i++) {
+    html += `<div class="slide-thumb">${icons[i]}</div>`;
+  }
+  strip.innerHTML = html;
+}
+
+// ===== 下载 PPT =====
+async function downloadPpt() {
+  const dbtn = document.getElementById('dbtn');
+  if (!generatedPptId) {
+    toast('err', '未找到生成的 PPT');
+    return;
+  }
+  dbtn.disabled = true;
+  dbtn.textContent = '⏳ 下载中...';
+
+  try {
+    const resp = await Api.get(`/ppt/${generatedPptId}/download`);
+    const downloadUrl = resp.data.downloadUrl;
+    if (downloadUrl) {
+      // 触发浏览器下载
+      const a = document.createElement('a');
+      a.href = downloadUrl;
+      a.download = '';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      toast('ok', '下载已开始');
+    } else {
+      toast('err', '下载链接无效');
+    }
+  } catch (err) {
+    console.error('下载失败:', err);
+    toast('err', '下载失败: ' + (err.message || '未知错误'));
+  } finally {
+    dbtn.disabled = false;
+    dbtn.textContent = '📥 下载 PPTX';
+  }
+}
+
+// ===== 页面初始化 =====
+document.addEventListener('DOMContentLoaded', () => {
+  loadWorks();
+});
+</script>
+</body>
+</html>

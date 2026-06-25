@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>教学资源管理与智能推荐系统 - 首页</title>
+<style>
+/* ============================================================
+   教学资源管理与智能推荐系统
+   设计风格：中国教育资源平台（国家智慧教育 / 中国大学MOOC）
+   ============================================================ */
+:root {
+  --primary:#1A56A5;--primary-d:#0F3D7A;--primary-l:#E8F0FA;--primary-xl:#F4F7FC;
+  --red:#C41230;--red-l:#FFF0F0;--orange:#E6781B;--gold:#D4A017;--gold-l:#FFF8E8;
+  --text:#222;--text-s:#555;--text-l:#999;
+  --bg:#F3F4F7;--white:#FFF;--border:#E2E5EA;--border-l:#EFF1F5;
+  --ok:#3C9D4E;--star:#F5A623;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft YaHei","微软雅黑","PingFang SC",sans-serif;font-size:14px;line-height:1.65;color:var(--text);background:var(--bg);min-width:1200px;overflow-x:hidden}
+a{text-decoration:none;color:inherit}
+ul{list-style:none}
+
+/* ===== 顶部通栏 ===== */
+.top-bar{background:#F0F1F5;border-bottom:1px solid var(--border);height:36px;line-height:36px;font-size:12px;color:var(--text-s);display:flex;justify-content:space-between;padding:0 40px}
+.top-bar .top-l{display:flex;align-items:center;gap:20px}
+.top-bar .top-l .gov-icon{font-size:16px;margin-right:4px}
+.top-bar .top-r{display:flex;gap:0}
+.top-bar .top-r a{padding:0 14px;color:var(--text-s);font-size:12px;border-left:1px solid var(--border);transition:color 0.2s}
+.top-bar .top-r a:hover{color:var(--primary)}
+.top-bar .top-r a:first-child{border-left:none}
+
+/* ===== LOGO区 ===== */
+.logo-bar{background:var(--white);padding:14px 40px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
+.logo-bar .logo-wrap{display:flex;align-items:center;gap:14px}
+.logo-bar .logo-icon{width:52px;height:52px;background:linear-gradient(135deg,#1A56A5,#2B6EC9);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:26px;color:#fff;box-shadow:0 3px 10px rgba(26,86,165,0.25)}
+.logo-bar .logo-txt h1{font-size:22px;font-weight:700;color:var(--primary);letter-spacing:2px;line-height:1.2}
+.logo-bar .logo-txt .sub{font-size:12px;color:var(--text-l);letter-spacing:1px}
+.logo-bar .logo-r{display:flex;align-items:center;gap:12px}
+.logo-bar .logo-r .search-box{display:flex;width:380px;border:2px solid var(--primary);border-radius:4px;overflow:hidden}
+.logo-bar .logo-r .search-box input{flex:1;height:40px;padding:0 14px;border:none;outline:none;font-size:14px;font-family:inherit}
+.logo-bar .logo-r .search-box button{width:90px;background:var(--primary);color:#fff;border:none;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;letter-spacing:1px}
+.logo-bar .logo-r .search-box button:hover{background:var(--primary-d)}
+.logo-bar .logo-r .upload-btn{padding:10px 22px;background:var(--red);color:#fff;border-radius:4px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer;transition:all 0.2s;white-space:nowrap}
+.logo-bar .logo-r .upload-btn:hover{background:#A01020;transform:translateY(-1px)}
+
+/* ===== 主导航 ===== */
+.main-nav{background:var(--primary);padding:0 40px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 6px rgba(0,0,0,0.12)}
+.main-nav .nav-links{display:flex}
+.main-nav .nav-links a{display:block;padding:14px 28px;color:rgba(255,255,255,0.9);font-size:15px;font-weight:500;transition:all 0.2s;position:relative;letter-spacing:1px}
+.main-nav .nav-links a:hover{color:#fff;background:rgba(255,255,255,0.08)}
+.main-nav .nav-links a.here{color:#fff;background:rgba(255,255,255,0.12);font-weight:700}
+.main-nav .nav-links a.here::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:30px;height:3px;background:var(--gold);border-radius:2px 2px 0 0}
+.main-nav .user-actions{display:flex;gap:10px}
+.main-nav .user-actions button{padding:7px 20px;border-radius:4px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;border:none;transition:all 0.2s}
+.main-nav .user-actions .btn-login{background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.2)}
+.main-nav .user-actions .btn-login:hover{background:rgba(255,255,255,0.2)}
+.main-nav .user-actions .btn-reg{background:var(--red);color:#fff}
+.main-nav .user-actions .btn-reg:hover{background:#A01020}
+
+/* ===== 横幅 ===== */
+.hero{background:linear-gradient(180deg,#155299 0%,#1B5EAD 50%,#2E6FC5 100%);padding:40px;position:relative;overflow:hidden;color:#fff}
+.hero::before{content:'';position:absolute;inset:0;opacity:0.04;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5 L35 25 L55 30 L35 35 L30 55 L25 35 L5 30 L25 25 Z' fill='%23fff'/%3E%3C/svg%3E")}
+.hero-inner{max-width:1320px;margin:0 auto;position:relative;z-index:2;display:flex;gap:28px}
+.hero-l{flex:1;display:flex;flex-direction:column;justify-content:center}
+.hero-l .hero-badge{display:inline-flex;align-items:center;gap:8px;padding:5px 16px;background:rgba(255,255,255,0.12);border-radius:20px;font-size:12px;width:fit-content;margin-bottom:16px;border:1px solid rgba(255,255,255,0.15)}
+.hero-l h2{font-size:34px;font-weight:700;letter-spacing:3px;margin-bottom:12px;line-height:1.4}
+.hero-l h2 .highlight{color:#FFD54F}
+.hero-l .hero-desc{font-size:15px;opacity:0.9;line-height:1.8;margin-bottom:24px;max-width:520px}
+.hero-l .hero-cta{display:flex;gap:14px}
+.hero-l .hero-cta a{padding:12px 32px;border-radius:4px;font-size:15px;font-weight:600;transition:all 0.2s;letter-spacing:1px}
+.hero-l .hero-cta .cta-primary{background:var(--red);color:#fff}
+.hero-l .hero-cta .cta-primary:hover{background:#A01020;transform:translateY(-2px);box-shadow:0 6px 20px rgba(196,18,48,0.3)}
+.hero-l .hero-cta .cta-outline{background:rgba(255,255,255,0.12);color:#fff;border:1px solid rgba(255,255,255,0.25)}
+.hero-l .hero-cta .cta-outline:hover{background:rgba(255,255,255,0.2)}
+.hero-r{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:420px;flex-shrink:0}
+.hero-stat{padding:20px;background:rgba(255,255,255,0.1);border-radius:6px;border:1px solid rgba(255,255,255,0.12);text-align:center;transition:all 0.2s}
+.hero-stat:hover{background:rgba(255,255,255,0.16);transform:translateY(-2px)}
+.hero-stat .num{font-size:28px;font-weight:700;margin-bottom:4px}
+.hero-stat .lbl{font-size:12px;opacity:0.75}
+
+/* ===== 通知栏 ===== */
+.notice-bar{max-width:1320px;margin:0 auto;padding:14px 20px;background:var(--white);border:1px solid var(--border);border-radius:4px;display:flex;align-items:center;gap:14px;margin-top:-20px;position:relative;z-index:5;box-shadow:0 2px 8px rgba(0,0,0,0.04)}
+.notice-bar .notice-tag{background:var(--red);color:#fff;padding:3px 12px;border-radius:3px;font-size:12px;font-weight:600;flex-shrink:0}
+.notice-bar .notice-text{flex:1;font-size:13px;color:var(--text-s);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.notice-bar .notice-more{color:var(--primary);font-size:13px;flex-shrink:0;cursor:pointer}
+.notice-bar .notice-more:hover{text-decoration:underline}
+
+/* ===== 通用区块 ===== */
+.wrap{max-width:1320px;margin:0 auto;padding:0 40px}
+.section{margin-top:36px}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid var(--primary)}
+.section-title .title-l{display:flex;align-items:center;gap:12px}
+.section-title .title-l .icon-block{width:32px;height:32px;background:var(--primary);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff}
+.section-title .title-l h3{font-size:20px;font-weight:700;letter-spacing:1px}
+.section-title .title-l .sub-tabs{display:flex;gap:0;margin-left:20px}
+.section-title .title-l .sub-tabs span{padding:4px 14px;font-size:13px;color:var(--text-s);cursor:pointer;border-radius:3px;transition:all 0.2s}
+.section-title .title-l .sub-tabs span:hover{color:var(--primary)}
+.section-title .title-l .sub-tabs span.on{background:var(--primary);color:#fff}
+.section-title .more-link{font-size:13px;color:var(--text-l);transition:color 0.2s;display:flex;align-items:center;gap:4px}
+.section-title .more-link:hover{color:var(--primary)}
+
+/* ===== 分类图标导航 ===== */
+.cat-icon-row{display:grid;grid-template-columns:repeat(8,1fr);gap:14px;margin-bottom:10px}
+.cat-icon-item{padding:22px 14px;background:var(--white);border:1px solid var(--border);border-radius:6px;text-align:center;cursor:pointer;transition:all 0.25s}
+.cat-icon-item:hover{border-color:var(--primary);transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,0.08)}
+.cat-icon-item .ci-icon{width:50px;height:50px;border-radius:50%;margin:0 auto 10px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.cat-icon-item .ci-name{font-size:13px;font-weight:600;color:var(--text);margin-bottom:3px}
+.cat-icon-item .ci-count{font-size:11px;color:var(--text-l)}
+
+/* ===== 双列布局：主内容 + 侧边栏 ===== */
+.content-grid{display:grid;grid-template-columns:1fr 320px;gap:24px}
+
+/* ===== 资源卡片列表（主列） ===== */
+.res-list{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.res-card{background:var(--white);border:1px solid var(--border);border-radius:6px;overflow:hidden;cursor:pointer;transition:all 0.25s;position:relative}
+.res-card:hover{border-color:var(--primary);box-shadow:0 6px 20px rgba(0,0,0,0.08);transform:translateY(-2px)}
+.res-card .hot-tag{position:absolute;top:0;right:0;z-index:3;background:var(--red);color:#fff;font-size:11px;padding:3px 10px;border-radius:0 6px 0 8px;font-weight:600}
+.res-card .new-tag{position:absolute;top:0;right:0;z-index:3;background:var(--orange);color:#fff;font-size:11px;padding:3px 10px;border-radius:0 6px 0 8px;font-weight:600}
+.res-card .card-img{aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.res-card .card-img .format-badge{position:absolute;bottom:8px;left:8px;padding:2px 8px;background:rgba(0,0,0,0.55);color:#fff;font-size:11px;border-radius:3px;font-weight:500}
+.res-card .card-body{padding:14px 16px}
+.res-card .card-body h4{font-size:14px;font-weight:600;line-height:1.5;margin-bottom:8px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.res-card .card-body .card-meta{display:flex;justify-content:space-between;align-items:center}
+.res-card .card-body .card-meta .author{font-size:12px;color:var(--text-l)}
+.res-card .card-body .card-meta .stats{display:flex;gap:10px;font-size:11px;color:var(--text-l)}
+.res-card .card-body .card-meta .stats span{display:flex;align-items:center;gap:3px}
+
+/* ===== 侧边栏 ===== */
+.sidebar .side-block{background:var(--white);border:1px solid var(--border);border-radius:6px;margin-bottom:20px;overflow:hidden}
+.sidebar .side-block .side-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border);background:#FAFBFC}
+.sidebar .side-block .side-hd h4{font-size:15px;font-weight:700}
+.sidebar .side-block .side-hd a{font-size:12px;color:var(--text-l)}
+.sidebar .side-block .side-body{padding:12px 18px}
+
+/* 排行榜 */
+.rank-list{}
+.rank-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border-l);cursor:pointer;transition:all 0.2s}
+.rank-item:last-child{border-bottom:none}
+.rank-item:hover{color:var(--primary)}
+.rank-item .rank-num{width:22px;height:22px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0}
+.rank-item:nth-child(1) .rank-num{background:#E60012;color:#fff}
+.rank-item:nth-child(2) .rank-num{background:#F5A623;color:#fff}
+.rank-item:nth-child(3) .rank-num{background:#4A90D9;color:#fff}
+.rank-item:nth-child(n+4) .rank-num{background:#F0F1F5;color:var(--text-s)}
+.rank-item .rank-title{flex:1;font-size:13px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-weight:500}
+.rank-item .rank-count{font-size:11px;color:var(--text-l);flex-shrink:0}
+
+/* 热门标签 */
+.tag-cloud{padding:inherit}
+.tag-cloud a{display:inline-block;padding:5px 14px;margin:3px 4px;border-radius:3px;font-size:12px;background:var(--primary-xl);color:var(--primary);transition:all 0.2s}
+.tag-cloud a:hover{background:var(--primary);color:#fff}
+.tag-cloud a.hot{background:var(--red-l);color:var(--red)}
+
+/* ===== 作品展示条 ===== */
+.work-strip{background:var(--white);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:36px 0;margin-top:36px}
+.work-strip .work-track{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 0 12px}
+.work-strip .work-track::-webkit-scrollbar{height:6px}
+.work-strip .work-track::-webkit-scrollbar-thumb{background:#ccc;border-radius:3px}
+.work-card{flex:0 0 280px;scroll-snap-align:start;background:var(--white);border:1px solid var(--border);border-radius:6px;overflow:hidden;cursor:pointer;transition:all 0.25s}
+.work-card:hover{border-color:var(--primary);box-shadow:0 6px 20px rgba(0,0,0,0.08);transform:translateY(-2px)}
+.work-card .wc-img{aspect-ratio:16/10;overflow:hidden}
+.work-card .wc-img .wc-bg{width:100%;height:100%;transition:transform 0.4s}
+.work-card:hover .wc-img .wc-bg{transform:scale(1.05)}
+.work-card .wc-body{padding:14px 16px}
+.work-card .wc-body h4{font-size:14px;font-weight:600;margin-bottom:4px}
+.work-card .wc-body .wc-meta{font-size:12px;color:var(--text-l);display:flex;align-items:center;gap:8px}
+.work-card .wc-body .wc-meta .wc-star{color:var(--star)}
+
+/* ===== 底部链接区 ===== */
+.footer-links{background:#2C3E50;padding:36px 40px;color:rgba(255,255,255,0.7);font-size:12px}
+.footer-links .fl-grid{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:30px}
+.footer-links .fl-col h5{font-size:14px;color:#fff;margin-bottom:14px}
+.footer-links .fl-col a{display:block;color:rgba(255,255,255,0.6);line-height:2.2;transition:color 0.2s}
+.footer-links .fl-col a:hover{color:#fff}
+.footer-bottom{background:#1A2B3C;text-align:center;padding:18px 40px;color:rgba(255,255,255,0.45);font-size:11px;line-height:2}
+
+/* ===== 弹窗 ===== */
+.overlay{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,0.5);display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transition:all 0.25s}
+.overlay.on{opacity:1;visibility:visible}
+.dialog{background:var(--white);width:430px;max-width:95vw;padding:36px 32px;border-radius:8px;position:relative;box-shadow:0 16px 60px rgba(0,0,0,0.2)}
+.dialog h3{font-size:20px;font-weight:700;text-align:center;margin-bottom:28px;color:var(--text)}
+.dialog .close{position:absolute;top:14px;right:18px;width:34px;height:34px;border-radius:50%;border:none;background:transparent;font-size:22px;color:var(--text-l);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s}
+.dialog .close:hover{background:#f5f5f5;color:var(--text)}
+.fld{margin-bottom:18px}
+.fld label{display:block;font-size:13px;font-weight:600;color:var(--text-s);margin-bottom:6px}
+.fld input{width:100%;height:44px;padding:0 14px;border:1px solid var(--border);border-radius:4px;font-family:inherit;font-size:14px;outline:none;transition:border-color 0.2s}
+.fld input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,86,165,0.08)}
+.pw-row{position:relative}
+.pw-row button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;font-size:16px;color:var(--text-l)}
+.strength{display:flex;gap:3px;margin-top:5px}
+.strength div{flex:1;height:3px;border-radius:3px;background:var(--border);transition:background 0.3s}
+.dialog .switch{text-align:center;margin-top:18px;font-size:13px;color:var(--text-l)}
+.dialog .switch a{color:var(--primary);font-weight:600}
+.dialog .switch a:hover{text-decoration:underline}
+
+.toasts{position:fixed;top:80px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--white);border:1px solid var(--border);border-radius:6px;padding:12px 22px;font-size:13px;box-shadow:0 8px 30px rgba(0,0,0,0.12);animation:tin 0.35s ease-out;display:flex;align-items:center;gap:8px;font-weight:500}
+.toast.ok{border-left:3px solid var(--ok)}.toast.err{border-left:3px solid var(--red)}
+.toast.out{animation:tout 0.3s ease-in forwards}
+@keyframes tin{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:translateX(0)}}
+@keyframes tout{to{opacity:0;transform:translateX(30px)}}
+</style>
+</head>
+<body>
+
+<!-- 顶部信息栏 -->
+<div class="top-bar">
+  <div class="top-l"><span class="gov-icon">🏫</span> 教育技术 · 数字媒体艺术专业教学资源平台</div>
+  <div class="top-r">
+    <a href="#">平台介绍</a><a href="#">帮助中心</a><a href="#">意见反馈</a><a href="#">后台管理</a>
+  </div>
+</div>
+
+<!-- Logo + 搜索 -->
+<div class="logo-bar">
+  <div class="logo-wrap">
+    <div class="logo-icon">📘</div>
+    <div class="logo-txt"><h1>教学资源平台</h1><div class="sub">EduResource — 教育技术 · 数字媒体艺术</div></div>
+  </div>
+  <div class="logo-r">
+    <div class="search-box"><input type="text" placeholder="搜索教学资源、课件、视频、作品..."><button>搜 索</button></div>
+    <a href="upload.html" class="upload-btn">📤 上传资源</a>
+  </div>
+</div>
+
+<!-- 主导航 -->
+<nav class="main-nav">
+  <ul class="nav-links">
+    <li><a href="#" class="here">首页</a></li>
+    <li><a href="#res">资源中心</a></li>
+    <li><a href="#works">作品展示</a></li>
+    <li><a href="competition.html">竞赛活动</a></li>
+    <li><a href="ppt-designer.html">AI PPT 设计</a></li>
+  </ul>
+  <div class="user-actions">
+    <button class="btn-login" onclick="openMod('login')">登录</button>
+    <button class="btn-reg" onclick="openMod('reg')">注册</button>
+  </div>
+</nav>
+
+<!-- Toast -->
+<div class="toasts" id="toasts"></div>
+
+<!-- 横幅区域 -->
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-l">
+      <div class="hero-badge">📢 2026小学期实践比赛正在进行中</div>
+      <h2>汇聚优质教学资源<br>赋能<span class="highlight">教育创新</span>实践</h2>
+      <p class="hero-desc">支持40+格式在线预览、AI语音转写、DeepSeek智能生成PPT，为教育技术与数字媒体艺术专业师生提供一站式教学资源服务。</p>
+      <div class="hero-cta">
+        <a href="#res" class="cta-primary">浏览资源中心</a>
+        <a href="competition.html" class="cta-outline">了解竞赛详情</a>
+      </div>
+    </div>
+    <div class="hero-r">
+      <div class="hero-stat"><div class="num" style="color:#FFD54F">1,284</div><div class="lbl">教学资源</div></div>
+      <div class="hero-stat"><div class="num">856</div><div class="lbl">注册用户</div></div>
+      <div class="hero-stat"><div class="num">47</div><div class="lbl">竞赛作品</div></div>
+      <div class="hero-stat"><div class="num">40+</div><div class="lbl">支持格式</div></div>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <!-- 通知栏 -->
+  <div class="notice-bar">
+    <span class="notice-tag">最新公告</span>
+    <span class="notice-text">📢 2026年小学期实践比赛已开放提交，截止日期7月5日。| 🎉 平台新增AI PPT生成功能，支持DeepSeek智能排版。| 📢 资源审核周期调整为1-2个工作日。</span>
+    <span class="notice-more">更多 &gt;</span>
+  </div>
+
+  <!-- 分类图标 -->
+  <div class="section">
+    <div class="section-title"><div class="title-l"><div class="icon-block">📂</div><h3>资源分类</h3></div><a href="#" class="more-link">全部分类 &gt;</a></div>
+    <div class="cat-icon-row">
+      <div class="cat-icon-item"><div class="ci-icon" style="background:#E8F0FA">📚</div><div class="ci-name">教学微课</div><div class="ci-count">326 条</div></div>
+      <div class="cat-icon-item"><div class="ci-icon" style="background:#FFF0F0">📝</div><div class="ci-name">教案设计</div><div class="ci-count">218 条</div></div>
+      <div class="cat-icon-item"><div class="ci-icon" style="background:#E8F8E8">🎬</div><div class="ci-name">视频课程</div><div class="ci-count">195 条</div></div>
+      <div class="cat-icon-item"><div class="ci-icon" style="background:#FFF8E8">🎨</div><div class="ci-name">UI 设计</div><div class="ci-count">167 条</div></div>
+      <div class="cat-icon-item"><div class="ci-icon" style="background:#F0E8F8">🧊</div><div class="ci-name">3D 建模</div><div class="ci-count">142 条</div></div>
+      <div class="cat-icon-item"><div class="ci-icon" style="background:#E8F4F8">🎵</div><div class="ci-name">动画制作</div><div class="ci-count">98 条</div></div>
+      <div class="cat-icon-item"><div class="ci-icon" style="background:#F8F0E8">📷</div><div class="ci-name">摄影摄像</div><div class="ci-count">76 条</div></div>
+      <div class="cat-icon-item"><div class="ci-icon" style="background:#F4F4F8">📦</div><div class="ci-name">试题库</div><div class="ci-count">62 条</div></div>
+    </div>
+  </div>
+
+  <!-- 主内容 + 侧边栏 -->
+  <div class="section">
+    <div class="section-title">
+      <div class="title-l">
+        <div class="icon-block" style="background:var(--red)">🔥</div>
+        <h3>资源中心</h3>
+        <div class="sub-tabs"><span class="on" onclick="filRes(this,'all')">全部</span><span onclick="filRes(this,'edu')">教育技术</span><span onclick="filRes(this,'media')">数字媒体艺术</span></div>
+      </div>
+      <a href="#" class="more-link">更多资源 &gt;</a>
+    </div>
+
+    <div class="content-grid">
+      <!-- 左：资源列表 -->
+      <div class="res-list" id="resList">
+        <div class="res-card" data-cat="edu">
+          <div class="hot-tag">热门</div>
+          <div class="card-img" style="background:linear-gradient(145deg,#E8ECF2,#DCE3EC)"><span style="font-size:42px">📄</span><span class="format-badge">DOC</span></div>
+          <div class="card-body"><h4>教学设计方法与策略 — 从理论到实践</h4><div class="card-meta"><span class="author">陈教授</span><div class="stats"><span>👁 2,341</span><span>⬇ 573</span><span>⭐ 4.9</span></div></div></div>
+        </div>
+        <div class="res-card" data-cat="media" onclick="location.href='resource-detail.html'">
+          <div class="new-tag">新品</div>
+          <div class="card-img" style="background:linear-gradient(145deg,#F5EDE4,#EDE0D2)"><span style="font-size:42px">🎨</span><span class="format-badge">PSD</span></div>
+          <div class="card-body"><h4>UI 色彩心理学应用 — 界面设计实战</h4><div class="card-meta"><span class="author">林同学</span><div class="stats"><span>👁 1,892</span><span>⭐ 4.7</span></div></div></div>
+        </div>
+        <div class="res-card" data-cat="edu">
+          <div class="card-img" style="background:linear-gradient(145deg,#E4E9F1,#D5DEEA)"><span style="font-size:42px">🎬</span><span class="format-badge">MP4</span></div>
+          <div class="card-body"><h4>微课制作技巧：引人入胜的课堂导入策略</h4><div class="card-meta"><span class="author">王老师</span><div class="stats"><span>👁 4,521</span><span>⭐ 4.8</span></div></div></div>
+        </div>
+        <div class="res-card" data-cat="media">
+          <div class="card-img" style="background:linear-gradient(145deg,#F0EDE7,#E6DFD5)"><span style="font-size:42px">🧊</span><span class="format-badge">BLEND</span></div>
+          <div class="card-body"><h4>Blender 3D 建模入门 — 从基础到进阶</h4><div class="card-meta"><span class="author">黄同学</span><div class="stats"><span>👁 3,102</span><span>⭐ 4.6</span></div></div></div>
+        </div>
+        <div class="res-card" data-cat="edu">
+          <div class="hot-tag">热门</div>
+          <div class="card-img" style="background:linear-gradient(145deg,#E8EEF3,#DAE3ED)"><span style="font-size:42px">📕</span><span class="format-badge">PDF</span></div>
+          <div class="card-body"><h4>教育技术在课堂教学中的应用研究综述</h4><div class="card-meta"><span class="author">刘教授</span><div class="stats"><span>👁 987</span><span>⬇ 312</span><span>⭐ 4.5</span></div></div></div>
+        </div>
+        <div class="res-card" data-cat="media">
+          <div class="card-img" style="background:linear-gradient(145deg,#EDE7DC,#E0D7C8)"><span style="font-size:42px">🎬</span><span class="format-badge">MOV</span></div>
+          <div class="card-body"><h4>动态图形设计 — After Effects 实战案例</h4><div class="card-meta"><span class="author">吴同学</span><div class="stats"><span>👁 2,765</span><span>⭐ 4.7</span></div></div></div>
+        </div>
+      </div>
+
+      <!-- 右侧边栏 -->
+      <div class="sidebar">
+        <div class="side-block"><div class="side-hd"><h4>🏆 资源热度排行</h4><a href="#">完整榜单 &gt;</a></div><div class="side-body"><div class="rank-list">
+          <div class="rank-item"><span class="rank-num">1</span><span class="rank-title">微课制作：引人入胜的课堂导入</span><span class="rank-count">4,521</span></div>
+          <div class="rank-item"><span class="rank-num">2</span><span class="rank-title">数字绘画全流程 — 从草图到成品</span><span class="rank-count">3,891</span></div>
+          <div class="rank-item"><span class="rank-num">3</span><span class="rank-title">Blender 3D 建模入门教程</span><span class="rank-count">3,102</span></div>
+          <div class="rank-item"><span class="rank-num">4</span><span class="rank-title">动态图形设计 — AE实战案例</span><span class="rank-count">2,765</span></div>
+          <div class="rank-item"><span class="rank-num">5</span><span class="rank-title">教学设计方法与策略</span><span class="rank-count">2,341</span></div>
+          <div class="rank-item"><span class="rank-num">6</span><span class="rank-title">UI 色彩心理学应用</span><span class="rank-count">1,892</span></div>
+        </div></div></div>
+
+        <div class="side-block"><div class="side-hd"><h4>🏷 热门标签</h4></div><div class="side-body"><div class="tag-cloud">
+          <a href="#" class="hot">微课制作</a><a href="#">教学设计</a><a href="#" class="hot">UI设计</a><a href="#">3D建模</a><a href="#">教案设计</a><a href="#" class="hot">动画制作</a><a href="#">数字绘画</a><a href="#">交互设计</a><a href="#">摄影摄像</a><a href="#">视频剪辑</a><a href="#">PPT课件</a><a href="#">试题库</a>
+        </div></div></div>
+
+        <div class="side-block"><div class="side-hd"><h4>📊 平台动态</h4></div><div class="side-body">
+          <div style="font-size:12px;color:var(--text-s);line-height:2.2">
+            <div>📌 本周新增资源 <b style="color:var(--red)">47</b> 条</div>
+            <div>📌 本月新增用户 <b style="color:var(--primary)">128</b> 人</div>
+            <div>📌 累计下载次数 <b>18,642</b> 次</div>
+            <div>📌 AI PPT 生成 <b>356</b> 份</div>
+          </div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 精选作品 -->
+  <div class="section" id="works">
+    <div class="section-title"><div class="title-l"><div class="icon-block" style="background:var(--gold)">⭐</div><h3>精选作品</h3></div><a href="#" class="more-link">查看全部 &gt;</a></div>
+  </div>
+</div>
+
+<div class="work-strip">
+  <div class="wrap">
+    <div class="work-track">
+      <div class="work-card"><div class="wc-img"><div class="wc-bg" style="background:linear-gradient(145deg,#E4EAF2,#D8E0EA);height:100%"></div></div><div class="wc-body"><h4>智慧校园 — 数字化学习空间体验设计</h4><div class="wc-meta"><span>张同学</span><span class="wc-star">⭐ 4.9</span></div></div></div>
+      <div class="work-card"><div class="wc-img"><div class="wc-bg" style="background:linear-gradient(180deg,#EFE8DF,#E5DDD2);height:100%"></div></div><div class="wc-body"><h4>传统纹样再设计 — 文化传承与创新</h4><div class="wc-meta"><span>李同学</span><span class="wc-star">⭐ 4.8</span></div></div></div>
+      <div class="work-card"><div class="wc-img"><div class="wc-bg" style="background:linear-gradient(135deg,#E2E9F0,#D4DDE8);height:100%"></div></div><div class="wc-body"><h4>项目式学习教学设计方案</h4><div class="wc-meta"><span>赵老师</span><span class="wc-star">⭐ 4.7</span></div></div></div>
+      <div class="work-card"><div class="wc-img"><div class="wc-bg" style="background:linear-gradient(135deg,#EAE2D8,#DDD3C5);height:100%"></div></div><div class="wc-body"><h4>3D场景搭建 — 江南水乡</h4><div class="wc-meta"><span>黄同学</span><span class="wc-star">⭐ 4.9</span></div></div></div>
+      <div class="work-card"><div class="wc-img"><div class="wc-bg" style="background:linear-gradient(135deg,#E5EBF2,#D7E0EA);height:100%"></div></div><div class="wc-body"><h4>微课：函数图像的变化规律</h4><div class="wc-meta"><span>王老师</span><span class="wc-star">⭐ 4.6</span></div></div></div>
+      <div class="work-card"><div class="wc-img"><div class="wc-bg" style="background:linear-gradient(135deg,#F2EBE1,#E8DED2);height:100%"></div></div><div class="wc-body"><h4>交互装置设计 — 光影之间</h4><div class="wc-meta"><span>周同学</span><span class="wc-star">⭐ 4.8</span></div></div></div>
+      <div class="work-card"><div class="wc-img"><div class="wc-bg" style="background:linear-gradient(135deg,#E8EDF3,#DBE3EC);height:100%"></div></div><div class="wc-body"><h4>数字绘画：从构思到完成</h4><div class="wc-meta"><span>郑同学</span><span class="wc-star">⭐ 4.7</span></div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 底部链接 -->
+<div class="footer-links">
+  <div class="fl-grid">
+    <div class="fl-col"><h5>资源导航</h5><a href="#">教学微课</a><a href="#">教案设计</a><a href="#">视频课程</a><a href="#">UI设计资源</a><a href="#">3D建模素材</a></div>
+    <div class="fl-col"><h5>功能服务</h5><a href="#">资源上传</a><a href="#">AI PPT设计</a><a href="#">竞赛系统</a><a href="#">在线预览</a><a href="#">语音转写</a></div>
+    <div class="fl-col"><h5>帮助支持</h5><a href="#">使用指南</a><a href="#">常见问题</a><a href="#">意见反馈</a><a href="#">联系我们</a></div>
+    <div class="fl-col"><h5>关于平台</h5><a href="#">平台介绍</a><a href="#">开发团队</a><a href="#">更新日志</a><a href="#">用户协议</a></div>
+  </div>
+</div>
+<div class="footer-bottom">
+  <p>教学资源管理与智能推荐系统 &copy; 2026 &nbsp;|&nbsp; 教育技术 · 数字媒体艺术专业教学资源平台 &nbsp;|&nbsp; 版本 V2.0</p>
+</div>
+
+<!-- 弹窗 -->
+<div class="overlay" id="login"><div class="dialog"><button class="close" onclick="closeMod('login')">&times;</button><h3>用户登录</h3><form onsubmit="doLogin(event)"><div class="fld"><label>用户名</label><input type="text" placeholder="请输入用户名" required></div><div class="fld"><label>密码</label><div class="pw-row"><input type="password" id="lpw" placeholder="请输入密码" required><button type="button" onclick="tpw('lpw',this)">👁</button></div></div><button type="submit" style="width:100%;height:46px;background:var(--primary);color:#fff;border:none;border-radius:4px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:8px;letter-spacing:1px">登 录</button></form><div class="switch">没有账号？<a href="#" onclick="closeMod('login');openMod('reg')">立即注册</a></div></div></div>
+<div class="overlay" id="reg"><div class="dialog"><button class="close" onclick="closeMod('reg')">&times;</button><h3>创建账号</h3><form onsubmit="doReg(event)"><div class="fld"><label>用户名</label><input type="text" placeholder="请输入用户名" required></div><div class="fld"><label>邮箱</label><input type="email" placeholder="请输入邮箱" required></div><div class="fld"><label>昵称</label><input type="text" placeholder="请输入昵称" required></div><div class="fld"><label>密码</label><input type="password" id="rpw" placeholder="请输入密码" required oninput="pm()"><div class="strength" id="pm"><div></div><div></div><div></div><div></div></div></div><div class="fld"><label>确认密码</label><input type="password" placeholder="请确认密码" required></div><button type="submit" style="width:100%;height:46px;background:var(--red);color:#fff;border:none;border-radius:4px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit;margin-top:8px;letter-spacing:1px">注 册</button></form><div class="switch">已有账号？<a href="#" onclick="closeMod('reg');openMod('login')">立即登录</a></div></div></div>
+
+<script>
+function openMod(id){document.getElementById(id).classList.add('on');document.body.style.overflow='hidden'}
+function closeMod(id){document.getElementById(id).classList.remove('on');document.body.style.overflow=''}
+document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',function(e){if(e.target===this){this.classList.remove('on');document.body.style.overflow=''}}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.overlay.on').forEach(o=>{o.classList.remove('on');document.body.style.overflow=''})});
+function tpw(id,btn){const el=document.getElementById(id);el.type=el.type==='password'?'text':'password';btn.textContent=el.type==='password'?'👁':'🙈'}
+function doLogin(e){e.preventDefault();const b=e.target.querySelector('button[type="submit"]');b.textContent='登录中...';b.disabled=true;setTimeout(()=>{closeMod('login');b.textContent='登 录';b.disabled=false;toast('ok','登录成功，欢迎回来！')},700)}
+function doReg(e){e.preventDefault();const b=e.target.querySelector('button[type="submit"]');b.textContent='注册中...';b.disabled=true;setTimeout(()=>{closeMod('reg');b.textContent='注 册';b.disabled=false;toast('ok','注册成功！欢迎加入！')},900)}
+function pm(){const pw=document.getElementById('rpw').value,sg=document.querySelectorAll('#pm div');let s=0;if(pw.length>=6)s++;if(pw.length>=8)s++;if(/[A-Z]/.test(pw)&&/[a-z]/.test(pw))s++;if(/\d/.test(pw))s++;const cs=['#C41230','#E6781B','#D4A017','#3C9D4E'];sg.forEach((g,i)=>g.style.background=i<s?cs[s-1]:'var(--border)')}
+function toast(type,msg){const w=document.getElementById('toasts'),el=document.createElement('div');el.className='toast '+type;el.innerHTML=`<span style="color:${type==='ok'?'var(--ok)':'var(--red)'};font-weight:700">${type==='ok'?'✓':'✕'}</span> ${msg}`;w.appendChild(el);setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),300)},2200)}
+
+function filRes(el,cat){
+  document.querySelectorAll('.sub-tabs span').forEach(s=>s.classList.remove('on'));
+  el.classList.add('on');
+  document.querySelectorAll('#resList .res-card').forEach(card=>{
+    const match=cat==='all'||card.dataset.cat===cat;
+    card.style.opacity=match?'':'0.2';card.style.pointerEvents=match?'':'none';
+    card.style.transition='all 0.3s';
+  });
+}
+
+document.querySelectorAll('.nav-links a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',function(e){e.preventDefault();document.querySelectorAll('.nav-links a').forEach(l=>l.classList.remove('here'));this.classList.add('here');const t=document.querySelector(this.getAttribute('href'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
+});
+</script>
+</body>
+</html>

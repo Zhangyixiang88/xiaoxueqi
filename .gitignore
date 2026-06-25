@@ -1,0 +1,41 @@
+# Build outputs
+backend/target/
+frontend/node_modules/
+*.class
+
+# Uploads
+backend/uploads/
+
+# External tools / third-party
+ffmpeg-8.1.1-essentials_build/
+kkFileView-master/
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.code-workspace
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+logs/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Temp
+*.tmp
+*.temp
+/tmp/
+/temp/

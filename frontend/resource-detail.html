@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>资源详情 - 教学资源平台</title>
+<link rel="stylesheet" href="css/common.css">
+<style>
+/* ===== 资源详情页专属样式 ===== */
+
+/* 预览区域 */
+.preview-frame{border:1px solid var(--border);border-radius:8px;overflow:hidden;background:var(--white);margin-bottom:24px}
+.preview-frame .mock-bar{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#F0F1F5;border-bottom:1px solid var(--border)}
+.preview-frame .mock-bar .dots{display:flex;gap:5px}
+.preview-frame .mock-bar .dots span{width:10px;height:10px;border-radius:50%}
+.preview-frame .mock-bar .dots span:nth-child(1){background:#EC6A5E}
+.preview-frame .mock-bar .dots span:nth-child(2){background:#F5BD4F}
+.preview-frame .mock-bar .dots span:nth-child(3){background:#61C454}
+.preview-frame .mock-bar .mock-url{flex:1;height:28px;background:var(--white);border-radius:4px;font-size:11px;color:var(--text-l);padding:0 12px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
+.preview-frame .preview-area{aspect-ratio:16/10;display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:opacity 0.3s}
+.preview-frame .preview-area:hover{opacity:0.92}
+.preview-frame .preview-area .preview-icon{font-size:72px;color:rgba(255,255,255,0.7)}
+.preview-frame .preview-area .preview-hint{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,0.45);color:#fff;padding:6px 18px;border-radius:20px;font-size:12px;pointer-events:none}
+.preview-frame .preview-area .file-type-badge{position:absolute;top:12px;right:12px;background:rgba(0,0,0,0.5);color:#fff;padding:4px 12px;border-radius:3px;font-size:12px;font-weight:600;text-transform:uppercase;pointer-events:none}
+
+/* 文件信息 */
+.file-info-row{display:flex;align-items:center;gap:16px;padding:12px 0;font-size:13px;color:var(--text-s)}
+.file-info-row .format-badge{display:inline-block;padding:3px 12px;border-radius:3px;font-size:12px;font-weight:600;color:#fff;background:var(--primary);text-transform:uppercase}
+.file-info-row .info-item{display:flex;align-items:center;gap:4px}
+.file-info-row .info-sep{width:1px;height:14px;background:var(--border)}
+
+/* 评论区 */
+.comments-section{margin-top:28px}
+.comments-section .section-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;padding-bottom:12px;border-bottom:2px solid var(--primary)}
+.comments-section .section-hd h3{font-size:18px;font-weight:700}
+.comments-section .section-hd .comment-count{font-size:13px;color:var(--text-l)}
+
+.comment-item{display:flex;gap:14px;padding:18px 0;border-bottom:1px solid var(--border-l)}
+.comment-item:last-child{border-bottom:none}
+.comment-item .comment-avatar{width:40px;height:40px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;flex-shrink:0}
+.comment-item .comment-body{flex:1;min-width:0}
+.comment-item .comment-body .comment-user{font-size:13px;font-weight:600;color:var(--text);margin-bottom:2px}
+.comment-item .comment-body .comment-time{font-size:11px;color:var(--text-l);margin-bottom:6px}
+.comment-item .comment-body .comment-content{font-size:14px;color:var(--text);line-height:1.7;word-break:break-all}
+.comment-item .comment-actions{display:flex;align-items:center;gap:16px;margin-top:8px}
+.comment-item .comment-actions button{display:inline-flex;align-items:center;gap:4px;background:none;border:none;font-size:12px;color:var(--text-l);cursor:pointer;font-family:inherit;padding:0;transition:color 0.2s}
+.comment-item .comment-actions button:hover{color:var(--primary)}
+.comment-item .comment-actions button.liked{color:var(--red)}
+.comment-item .comment-actions button .act-count{font-size:11px}
+
+/* 回复区 */
+.reply-list{margin-top:10px;margin-left:54px;border-left:2px solid var(--primary-l);padding-left:16px}
+.reply-list .comment-item{padding:10px 0;border-bottom:none}
+.reply-list .comment-item .comment-avatar{width:32px;height:32px;font-size:13px}
+.reply-list .reply-toggle{display:inline-flex;align-items:center;gap:4px;background:none;border:none;font-size:12px;color:var(--primary);cursor:pointer;font-family:inherit;padding:6px 0;transition:color 0.2s}
+.reply-list .reply-toggle:hover{text-decoration:underline}
+
+/* 评论输入框 */
+.comment-input-box{margin-top:20px;padding:16px;background:var(--white);border:1px solid var(--border);border-radius:6px}
+.comment-input-box .login-hint{text-align:center;color:var(--text-l);font-size:13px;padding:12px 0}
+.comment-input-box .login-hint a{color:var(--primary);font-weight:600;cursor:pointer}
+.comment-input-box .login-hint a:hover{text-decoration:underline}
+.comment-input-box textarea{width:100%;min-height:80px;padding:12px;border:1px solid var(--border);border-radius:4px;font-family:inherit;font-size:14px;resize:vertical;outline:none;transition:border-color 0.2s;color:var(--text);background:var(--white)}
+.comment-input-box textarea:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(26,86,165,0.08)}
+.comment-input-box .input-footer{display:flex;align-items:center;justify-content:space-between;margin-top:10px}
+.comment-input-box .input-footer .char-counter{font-size:12px;color:var(--text-l)}
+.comment-input-box .input-footer .char-counter.warn{color:var(--red)}
+.comment-input-box .input-footer button{padding:8px 22px;background:var(--primary);color:#fff;border:none;border-radius:4px;font-size:13px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.2s}
+.comment-input-box .input-footer button:hover{background:var(--primary-d)}
+.comment-input-box .input-footer button:disabled{opacity:0.5;cursor:not-allowed}
+
+/* 右侧 - 资源元信息 */
+.side-block .meta-item{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:13px;border-bottom:1px solid var(--border-l)}
+.side-block .meta-item:last-child{border-bottom:none}
+.side-block .meta-item .meta-label{color:var(--text-l);flex-shrink:0}
+.side-block .meta-item .meta-value{color:var(--text);font-weight:500;text-align:right;word-break:break-all}
+
+/* 星级评分 */
+.star-rating{display:inline-flex;gap:2px}
+.star-rating .star{font-size:16px;color:#ddd;transition:color 0.2s}
+.star-rating .star.filled{color:var(--star)}
+
+/* 标签 */
+.tag-list{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0}
+.tag-list .tag{display:inline-block;padding:4px 12px;background:var(--primary-xl);color:var(--primary);border-radius:3px;font-size:12px;transition:all 0.2s;text-decoration:none}
+.tag-list .tag:hover{background:var(--primary);color:#fff}
+.tag-list .tag.cat{background:var(--gold-l);color:var(--gold)}
+
+/* 描述 */
+.desc-text{padding:10px 0;font-size:13px;line-height:1.8;color:var(--text-s);word-break:break-all}
+
+/* 统计行 */
+.stats-row{display:flex;gap:20px;padding:10px 0;flex-wrap:wrap}
+.stats-row .stat-item{display:flex;align-items:center;gap:5px;font-size:13px;color:var(--text-s)}
+.stats-row .stat-item .stat-icon{font-size:16px}
+.stats-row .stat-item .stat-num{font-weight:600;color:var(--text)}
+
+/* 操作按钮组 */
+.action-btns{display:flex;flex-direction:column;gap:10px;padding:10px 0}
+.action-btns .btn-download{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:48px;background:var(--primary);color:#fff;border:none;border-radius:4px;font-size:16px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.2s;letter-spacing:1px}
+.action-btns .btn-download:hover{background:var(--primary-d);transform:translateY(-1px);box-shadow:0 4px 12px rgba(26,86,165,0.3)}
+.action-btns .btn-download.downloading{background:var(--text-l);pointer-events:none}
+.action-btns .btn-download.success{background:var(--ok)}
+.action-btns .btn-download .dl-anim{display:inline-block;width:18px;height:18px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite}
+.action-btns .btn-row{display:flex;gap:10px}
+.action-btns .btn-row button{flex:1;height:44px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--white);border:1px solid var(--border);border-radius:4px;font-size:14px;cursor:pointer;font-family:inherit;transition:all 0.2s;color:var(--text-s)}
+.action-btns .btn-row button:hover{border-color:var(--primary);color:var(--primary)}
+.action-btns .btn-row button.fav-on{border-color:var(--gold);color:var(--gold);background:var(--gold-l)}
+.action-btns .btn-row button.like-on{border-color:var(--red);color:var(--red);background:var(--red-l)}
+
+/* 上传者卡片 */
+.uploader-card{display:flex;align-items:center;gap:12px;padding:12px 0}
+.uploader-card .uploader-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--primary),#2B6EC9);color:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;flex-shrink:0}
+.uploader-card .uploader-info{flex:1;min-width:0}
+.uploader-card .uploader-info .uploader-name{font-size:14px;font-weight:600;color:var(--text)}
+.uploader-card .uploader-info .uploader-label{font-size:11px;color:var(--text-l);margin-top:2px}
+
+/* 相关资源 */
+.related-item{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border-l);cursor:pointer;transition:all 0.2s;text-decoration:none}
+.related-item:last-child{border-bottom:none}
+.related-item:hover{color:var(--primary)}
+.related-item .rel-type{width:36px;height:36px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0;text-transform:uppercase}
+.related-item .rel-info{flex:1;min-width:0}
+.related-item .rel-info .rel-title{font-size:13px;font-weight:500;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.related-item .rel-info .rel-meta{font-size:11px;color:var(--text-l);margin-top:2px}
+
+/* 错误状态 */
+.error-state{text-align:center;padding:80px 20px}
+.error-state .error-icon{font-size:64px;margin-bottom:16px}
+.error-state h2{font-size:22px;color:var(--text);margin-bottom:8px}
+.error-state p{font-size:14px;color:var(--text-l);margin-bottom:20px}
+.error-state a{color:var(--primary);font-weight:600}
+
+/* 响应式 */
+@media(max-width:900px){
+  .content-grid{grid-template-columns:1fr}
+  .action-btns .btn-row{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== 顶部通栏 ===== -->
+<div class="top-bar">
+  <span>🏫 国家智慧教育公共服务平台</span>
+  <div class="user-info" id="topUserInfo">
+    <a href="login.html">登录</a>
+    <a href="login.html#reg">注册</a>
+  </div>
+</div>
+
+<!-- ===== LOGO区 ===== -->
+<div class="logo-bar">
+  <a href="index.html" class="logo-wrap">
+    <div class="logo-icon">📚</div>
+    <div>
+      <h1>教学资源平台</h1>
+      <div class="sub">TEACHING RESOURCE CENTER</div>
+    </div>
+  </a>
+  <div class="logo-r">
+    <div class="search-box">
+      <input type="text" placeholder="搜索资源、课程、关键词..." id="globalSearchInput">
+      <button onclick="doGlobalSearch()">搜 索</button>
+    </div>
+    <a href="index.html" class="upload-btn" style="text-decoration:none;">← 返回首页</a>
+  </div>
+</div>
+
+<!-- ===== 主导航 ===== -->
+<nav class="main-nav">
+  <div class="nav-links">
+    <a href="index.html">首页</a>
+    <a href="index.html?tab=resources" class="here">资源中心</a>
+    <a href="index.html?tab=works">学生作品</a>
+    <a href="index.html?tab=competitions">学科竞赛</a>
+  </div>
+  <div class="user-actions">
+    <div class="user-dropdown" id="userDropdown" style="display:none;">
+      <button class="drop-btn"><span id="userName"></span> ▼</button>
+      <div class="drop-menu">
+        <a href="profile.html">个人中心</a>
+        <a href="my-resources.html">我的资源</a>
+        <a href="my-works.html">我的作品</a>
+        <a href="#" onclick="doLogout();return false">退出登录</a>
+      </div>
+    </div>
+    <div id="loginBtns">
+      <button class="btn-login" onclick="window.location.href='login.html'">登 录</button>
+      <button class="btn-reg" onclick="window.location.href='login.html#reg'">注 册</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== 面包屑 ===== -->
+<div class="breadcrumb" id="breadcrumb">
+  <a href="index.html">首页</a> <span>&gt;</span>
+  <a href="index.html?tab=resources">资源中心</a> <span>&gt;</span>
+  <span id="bcCategory">...</span> <span>&gt;</span>
+  <span id="bcTitle" style="color:var(--text)">...</span>
+</div>
+
+<!-- ===== 主内容区 ===== -->
+<div class="wrap section" id="mainContent">
+  <!-- Loading -->
+  <div class="loading" id="loadingEl">正在加载资源详情...</div>
+
+  <!-- Error -->
+  <div class="error-state" id="errorEl" style="display:none;">
+    <div class="error-icon">📄</div>
+    <h2 id="errorTitle">资源未找到</h2>
+    <p id="errorMsg">您访问的资源不存在或已被删除。</p>
+    <a href="index.html">← 返回资源中心</a>
+  </div>
+
+  <!-- Content Grid -->
+  <div class="content-grid" id="detailGrid" style="display:none;">
+
+    <!-- ===== 左列 ===== -->
+    <div class="detail-main">
+
+      <!-- 预览框 -->
+      <div class="preview-frame" id="previewFrame">
+        <div class="mock-bar">
+          <div class="dots">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="mock-url" id="mockUrl">https://eduresource.cn/resource/...</div>
+        </div>
+        <div class="preview-area" id="previewArea" onclick="openPreview()">
+          <div class="preview-icon" id="previewIcon">📄</div>
+          <div class="preview-hint">点击查看完整预览</div>
+          <div class="file-type-badge" id="previewTypeBadge">PDF</div>
+        </div>
+      </div>
+
+      <!-- 文件信息 -->
+      <div class="file-info-row">
+        <span class="format-badge" id="fmLangBadge">PDF</span>
+        <span class="info-item">📦 <span id="fmLangSize">-</span></span>
+        <span class="info-sep"></span>
+        <span class="info-item">📊 版本 <span id="fmLangVer">1</span></span>
+      </div>
+
+      <!-- 评论区 -->
+      <div class="comments-section">
+        <div class="section-hd">
+          <h3>💬 评论交流</h3>
+          <span class="comment-count" id="commentCountLabel">共 0 条评论</span>
+        </div>
+
+        <!-- 评论列表 -->
+        <div id="commentList"></div>
+
+        <!-- 评论加载中 -->
+        <div class="loading" id="commentLoading" style="display:none;padding:20px 0;font-size:12px;">加载评论中...</div>
+
+        <!-- 评论输入框 -->
+        <div class="comment-input-box" id="commentInputBox">
+          <div class="login-hint" id="commentLoginHint">
+            请先 <a href="login.html">登录</a> 后发表评论
+          </div>
+          <div id="commentInputArea" style="display:none;">
+            <textarea id="commentTextarea" placeholder="写下你的评论...（支持 Markdown 格式）" maxlength="500"></textarea>
+            <div class="input-footer">
+              <span class="char-counter" id="charCounter">0/500</span>
+              <button id="commentSubmitBtn" onclick="submitComment()">发 送</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== 右列 ===== -->
+    <div class="sidebar">
+
+      <!-- 资源元信息 -->
+      <div class="side-block">
+        <div class="side-hd"><h4>📋 资源信息</h4></div>
+        <div class="side-body">
+          <div class="meta-item">
+            <span class="meta-label">资源标题</span>
+            <span class="meta-value" id="metaTitle" style="font-weight:700;">-</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">综合评分</span>
+            <span class="meta-value">
+              <span class="star-rating" id="starRating"></span>
+            </span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">上传者</span>
+            <span class="meta-value" id="metaUploader">-</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">发布时间</span>
+            <span class="meta-value" id="metaPublishDate">-</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">资源状态</span>
+            <span class="meta-value" id="metaStatus">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 标签 -->
+      <div class="side-block">
+        <div class="side-hd"><h4>🏷️ 标签</h4></div>
+        <div class="side-body">
+          <div class="tag-list" id="tagList"></div>
+        </div>
+      </div>
+
+      <!-- 描述 -->
+      <div class="side-block">
+        <div class="side-hd"><h4>📝 资源描述</h4></div>
+        <div class="side-body">
+          <p class="desc-text" id="descText">-</p>
+        </div>
+      </div>
+
+      <!-- 统计数据 -->
+      <div class="side-block">
+        <div class="side-hd"><h4>📈 数据统计</h4></div>
+        <div class="side-body">
+          <div class="stats-row">
+            <div class="stat-item"><span class="stat-icon">👁️</span> <span class="stat-num" id="statViews">0</span> 浏览</div>
+            <div class="stat-item"><span class="stat-icon">❤️</span> <span class="stat-num" id="statLikes">0</span> 点赞</div>
+            <div class="stat-item"><span class="stat-icon">💬</span> <span class="stat-num" id="statComments">0</span> 评论</div>
+            <div class="stat-item"><span class="stat-icon">📥</span> <span class="stat-num" id="statDownloads">0</span> 下载</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 操作按钮 -->
+      <div class="side-block">
+        <div class="side-hd"><h4>⚡ 操作</h4></div>
+        <div class="side-body">
+          <div class="action-btns">
+            <button class="btn-download" id="btnDownload" onclick="doDownload()">
+              📥 下载资源
+            </button>
+            <div class="btn-row">
+              <button id="btnFavorite" onclick="toggleFavorite()">
+                ⭐ 收藏
+              </button>
+              <button id="btnLike" onclick="toggleLike()">
+                ❤️ <span id="btnLikeLabel">点赞</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 上传者信息 -->
+      <div class="side-block">
+        <div class="side-hd"><h4>👤 上传者</h4></div>
+        <div class="side-body">
+          <div class="uploader-card">
+            <div class="uploader-avatar" id="uploaderAvatar">?</div>
+            <div class="uploader-info">
+              <div class="uploader-name" id="uploaderName">-</div>
+              <div class="uploader-label">资源贡献者</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 相关资源 -->
+      <div class="side-block">
+        <div class="side-hd"><h4>🔗 相关资源</h4></div>
+        <div class="side-body" id="relatedList">
+          <div style="text-align:center;padding:12px 0;color:var(--text-l);font-size:13px;">加载中...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 底部 ===== -->
+<div class="footer-links">
+  <div class="fl-grid">
+    <div class="fl-col">
+      <h5>平台导航</h5>
+      <a href="index.html">首页</a>
+      <a href="index.html?tab=resources">资源中心</a>
+      <a href="index.html?tab=works">学生作品</a>
+      <a href="index.html?tab=competitions">学科竞赛</a>
+    </div>
+    <div class="fl-col">
+      <h5>帮助中心</h5>
+      <a href="#">使用指南</a>
+      <a href="#">上传规范</a>
+      <a href="#">常见问题</a>
+      <a href="#">联系我们</a>
+    </div>
+    <div class="fl-col">
+      <h5>友情链接</h5>
+      <a href="#">国家智慧教育平台</a>
+      <a href="#">中国大学MOOC</a>
+      <a href="#">学堂在线</a>
+      <a href="#">知网研学</a>
+    </div>
+    <div class="fl-col">
+      <h5>关于我们</h5>
+      <a href="#">平台简介</a>
+      <a href="#">团队成员</a>
+      <a href="#">加入我们</a>
+    </div>
+  </div>
+</div>
+<div class="footer-bar">
+  &copy; 2025 教学资源管理与智能推荐系统 · 教育技术学专业 · 小学期设计
+</div>
+
+<script src="js/api.js"></script>
+<script src="js/auth.js"></script>
+<script>
+// ===== 全局状态 =====
+let currentResource = null;
+let isLiked = false;
+let isFavorited = false;
+let currentLikeCount = 0;
+
+// ===== 页面初始化 =====
+document.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get('id');
+  if (!id) {
+    showError('缺少参数', '未指定资源ID，请从资源列表中选择。');
+    return;
+  }
+  loadResourceDetail(id);
+  // 初始化顶栏用户状态
+  initAuth();
+});
+
+// ===== 加载资源详情 =====
+async function loadResourceDetail(id) {
+  try {
+    // 并行加载资源详情、评论、点赞状态
+    const [detailRes, commentsRes, likeStatusRes] = await Promise.all([
+      Api.get(`/resources/${id}`),
+      Api.get('/comments/list', { targetType: 'RESOURCE', targetId: id, page: 0, size: 20 }),
+      Api.get('/likes/status', { targetType: 'RESOURCE', targetId: id })
+    ]);
+
+    const data = detailRes.data || detailRes;
+    currentResource = data;
+
+    // 点赞状态
+    if (likeStatusRes.data) {
+      isLiked = likeStatusRes.data.liked || data.liked || false;
+      currentLikeCount = likeStatusRes.data.likeCount || data.likeCount || 0;
+    } else {
+      isLiked = data.liked || false;
+      currentLikeCount = data.likeCount || 0;
+    }
+
+    // 隐藏 loading，显示内容
+    document.getElementById('loadingEl').style.display = 'none';
+    document.getElementById('detailGrid').style.display = 'grid';
+
+    // 渲染各部分
+    renderBreadcrumb(data);
+    renderPreview(data);
+    renderFileInfo(data);
+    renderMeta(data);
+    renderTags(data);
+    renderDescription(data);
+    renderStats(data);
+    renderActionButtons();
+    renderUploader(data);
+    renderComments(commentsRes);
+
+    // 加载相关资源
+    loadRelatedResources(id);
+
+    // 记录浏览
+    recordView(id);
+
+    // 更新页面标题
+    document.title = (data.title || '资源详情') + ' - 教学资源平台';
+
+  } catch (err) {
+    console.error('加载资源详情失败:', err);
+    showError('资源未找到', err.message || '您访问的资源不存在或已被删除，请检查链接是否正确。');
+  }
+}
+
+// ===== 错误页 =====
+function showError(title, msg) {
+  document.getElementById('loadingEl').style.display = 'none';
+  document.getElementById('detailGrid').style.display = 'none';
+  const errEl = document.getElementById('errorEl');
+  errEl.style.display = 'block';
+  document.getElementById('errorTitle').textContent = title;
+  document.getElementById('errorMsg').textContent = msg;
+}
+
+// ===== 面包屑 =====
+function renderBreadcrumb(data) {
+  document.getElementById('bcCategory').textContent = data.categoryName || '未分类';
+  document.getElementById('bcTitle').textContent = data.title || '资源详情';
+}
+
+// ===== 预览区域 =====
+function renderPreview(data) {
+  const fileType = (data.fileType || 'unknown').toLowerCase();
+  const previewArea = document.getElementById('previewArea');
+  const typeBadge = document.getElementById('previewTypeBadge');
+  const previewIcon = document.getElementById('previewIcon');
+  const mockUrl = document.getElementById('mockUrl');
+
+  mockUrl.textContent = 'https://eduresource.cn/resource/' + (data.id || '');
+
+  // 文件类型图标和渐变色映射
+  const typeConfig = {
+    pdf:  { icon: '📕', label: 'PDF',  gradient: 'linear-gradient(135deg, #E74C3C, #C0392B)' },
+    ppt:  { icon: '📊', label: 'PPT',  gradient: 'linear-gradient(135deg, #E67E22, #D35400)' },
+    pptx: { icon: '📊', label: 'PPTX', gradient: 'linear-gradient(135deg, #E67E22, #D35400)' },
+    doc:  { icon: '📝', label: 'DOC',  gradient: 'linear-gradient(135deg, #2980B9, #1F618D)' },
+    docx: { icon: '📝', label: 'DOCX', gradient: 'linear-gradient(135deg, #2980B9, #1F618D)' },
+    xls:  { icon: '📈', label: 'XLS',  gradient: 'linear-gradient(135deg, #27AE60, #1E8449)' },
+    xlsx: { icon: '📈', label: 'XLSX', gradient: 'linear-gradient(135deg, #27AE60, #1E8449)' },
+    mp4:  { icon: '🎬', label: 'MP4',  gradient: 'linear-gradient(135deg, #8E44AD, #6C3483)' },
+    avi:  { icon: '🎬', label: 'AVI',  gradient: 'linear-gradient(135deg, #8E44AD, #6C3483)' },
+    mov:  { icon: '🎬', label: 'MOV',  gradient: 'linear-gradient(135deg, #8E44AD, #6C3483)' },
+    mp3:  { icon: '🎵', label: 'MP3',  gradient: 'linear-gradient(135deg, #1ABC9C, #16A085)' },
+    wav:  { icon: '🎵', label: 'WAV',  gradient: 'linear-gradient(135deg, #1ABC9C, #16A085)' },
+    jpg:  { icon: '🖼️', label: 'JPG',  gradient: 'linear-gradient(135deg, #3498DB, #2980B9)' },
+    jpeg: { icon: '🖼️', label: 'JPEG', gradient: 'linear-gradient(135deg, #3498DB, #2980B9)' },
+    png:  { icon: '🖼️', label: 'PNG',  gradient: 'linear-gradient(135deg, #3498DB, #2980B9)' },
+    gif:  { icon: '🖼️', label: 'GIF',  gradient: 'linear-gradient(135deg, #3498DB, #2980B9)' },
+    txt:  { icon: '📃', label: 'TXT',  gradient: 'linear-gradient(135deg, #7F8C8D, #616A6B)' },
+    zip:  { icon: '📦', label: 'ZIP',  gradient: 'linear-gradient(135deg, #95A5A6, #7F8C8D)' },
+    rar:  { icon: '📦', label: 'RAR',  gradient: 'linear-gradient(135deg, #95A5A6, #7F8C8D)' }
+  };
+
+  const config = typeConfig[fileType] || { icon: '📄', label: fileType.toUpperCase(), gradient: 'linear-gradient(135deg, #1A56A5, #0F3D7A)' };
+
+  previewIcon.textContent = config.icon;
+  typeBadge.textContent = config.label;
+  previewArea.style.background = config.gradient;
+
+  // 更新文件格式徽章
+  document.getElementById('fmLangBadge').textContent = config.label;
+  document.getElementById('fmLangBadge').style.background = config.gradient;
+}
+
+// ===== 打开完整预览 =====
+function openPreview() {
+  if (!currentResource) return;
+  const previewUrl = currentResource.previewUrl;
+  if (previewUrl) {
+    window.open(previewUrl, '_blank');
+  } else if (currentResource.fileUrl) {
+    window.open(currentResource.fileUrl, '_blank');
+  } else {
+    toast('err', '预览地址不可用');
+  }
+}
+
+// ===== 文件信息 =====
+function renderFileInfo(data) {
+  document.getElementById('fmLangSize').textContent = formatSize(data.fileSize);
+  document.getElementById('fmLangVer').textContent = data.version || 1;
+}
+
+// ===== 元信息 =====
+function renderMeta(data) {
+  document.getElementById('metaTitle').textContent = data.title || '-';
+  document.getElementById('metaUploader').textContent = data.uploaderName || '未知';
+  document.getElementById('metaPublishDate').textContent = formatDate(data.publishedAt || data.submittedAt);
+  document.getElementById('metaStatus').innerHTML = statusBadge(data.status || 'DRAFT');
+
+  // 星级评分（基于点赞/浏览比例估算）
+  renderStarRating(data);
+}
+
+function renderStarRating(data) {
+  const viewCount = data.viewCount || 0;
+  const likeCount = currentLikeCount;
+  let rating = 0;
+  if (viewCount > 0) {
+    rating = Math.min(5, Math.max(1, Math.round((likeCount / viewCount) * 10)));
+  } else if (likeCount > 0) {
+    rating = Math.min(5, Math.max(1, Math.round(likeCount / 10)));
+  }
+  const starsEl = document.getElementById('starRating');
+  let html = '';
+  for (let i = 1; i <= 5; i++) {
+    html += `<span class="star ${i <= rating ? 'filled' : ''}">★</span>`;
+  }
+  starsEl.innerHTML = html;
+}
+
+// ===== 标签 =====
+function renderTags(data) {
+  const tagList = document.getElementById('tagList');
+  let html = '';
+
+  // 分类标签
+  if (data.categoryName) {
+    html += `<span class="tag cat">${data.categoryName}</span>`;
+  }
+
+  // 内容标签
+  if (data.tags && data.tags.length > 0) {
+    data.tags.forEach(tag => {
+      html += `<span class="tag">${tag.name}</span>`;
+    });
+  }
+
+  if (!html) {
+    html = '<span style="font-size:12px;color:var(--text-l);">暂无标签</span>';
+  }
+
+  tagList.innerHTML = html;
+}
+
+// ===== 描述 =====
+function renderDescription(data) {
+  const desc = data.description || '暂无描述信息';
+  document.getElementById('descText').textContent = desc;
+}
+
+// ===== 统计数据 =====
+function renderStats(data) {
+  document.getElementById('statViews').textContent = formatCount(data.viewCount || 0);
+  document.getElementById('statLikes').textContent = formatCount(currentLikeCount);
+  document.getElementById('statComments').textContent = formatCount(data.commentCount || 0);
+  document.getElementById('statDownloads').textContent = formatCount(data.downloadCount || 0);
+}
+
+// ===== 操作按钮 =====
+function renderActionButtons() {
+  updateLikeButton();
+  updateFavoriteButton();
+}
+
+// ===== 上传者信息 =====
+function renderUploader(data) {
+  const name = data.uploaderName || '匿名用户';
+  document.getElementById('uploaderName').textContent = name;
+  document.getElementById('uploaderAvatar').textContent = name.charAt(0).toUpperCase();
+}
+
+// ===== 评论 =====
+function renderComments(res) {
+  const listData = res.data || res;
+  const comments = listData.content || [];
+  const total = listData.totalElements || comments.length;
+
+  document.getElementById('commentCountLabel').textContent = `共 ${total} 条评论`;
+
+  const listEl = document.getElementById('commentList');
+  if (comments.length === 0) {
+    listEl.innerHTML = '<div class="empty-state"><div class="empty-icon">💬</div><p>暂无评论，来发表第一条评论吧</p></div>';
+  } else {
+    listEl.innerHTML = comments.map(c => buildCommentHTML(c)).join('');
+  }
+
+  // 评论输入框（根据登录状态切换）
+  const loginHint = document.getElementById('commentLoginHint');
+  const inputArea = document.getElementById('commentInputArea');
+  if (Api.isLoggedIn()) {
+    loginHint.style.display = 'none';
+    inputArea.style.display = 'block';
+  } else {
+    loginHint.style.display = 'block';
+    inputArea.style.display = 'none';
+  }
+
+  // 绑定字符计数
+  const textarea = document.getElementById('commentTextarea');
+  const counter = document.getElementById('charCounter');
+  textarea.addEventListener('input', () => {
+    const len = textarea.value.length;
+    counter.textContent = `${len}/500`;
+    counter.className = len > 450 ? 'char-counter warn' : 'char-counter';
+  });
+}
+
+function buildCommentHTML(comment, isReply) {
+  const name = comment.username || '匿名';
+  const avatar = name.charAt(0).toUpperCase();
+  const time = formatDate(comment.createdAt);
+  const content = comment.isDeleted ? '<em style="color:var(--text-l);">该评论已被删除</em>' : escapeHTML(comment.content || '');
+  const replyCount = comment.replyCount || 0;
+  const hasReplies = comment.replies && comment.replies.length > 0;
+  const indentClass = isReply ? ' reply-list' : '';
+
+  let repliesHTML = '';
+  if (hasReplies) {
+    repliesHTML = '<div class="reply-list">' + comment.replies.map(r => buildCommentHTML(r, true)).join('') + '</div>';
+  } else if (replyCount > 0) {
+    repliesHTML = `<div class="reply-list"><button class="reply-toggle" onclick="loadReplies(${comment.id}, this)">查看 ${replyCount} 条回复 ▼</button></div>`;
+  }
+
+  return `
+    <div class="comment-item" data-comment-id="${comment.id}">
+      <div class="comment-avatar">${avatar}</div>
+      <div class="comment-body">
+        <div class="comment-user">${escapeHTML(name)}</div>
+        <div class="comment-time">${time}</div>
+        <div class="comment-content">${content}</div>
+        <div class="comment-actions">
+          <button onclick="likeComment(${comment.id})" class="comment-like-btn">
+            ❤️ <span class="act-count">0</span>
+          </button>
+          <button onclick="replyComment(${comment.id}, '${escapeHTML(name)}')">
+            💬 回复
+          </button>
+        </div>
+        ${repliesHTML}
+      </div>
+    </div>
+  `;
+}
+
+// ===== 加载回复 =====
+async function loadReplies(parentId, btn) {
+  btn.textContent = '加载中...';
+  btn.disabled = true;
+  try {
+    const res = await Api.get(`/

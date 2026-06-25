@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>教学设计方法与策略 — 教学资源平台</title>
+<style>
+:root {
+  --primary:#1A56A5;--primary-d:#0F3D7A;--primary-l:#E8F0FA;
+  --red:#C41230;--red-l:#FFF0F0;--gold:#D4A017;--gold-l:#FFF8E8;
+  --text:#222;--text-s:#555;--text-l:#999;--star:#F5A623;
+  --bg:#F3F4F7;--white:#FFF;--border:#E2E5EA;--border-l:#EFF1F5;--ok:#3C9D4E;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft YaHei","微软雅黑","PingFang SC",sans-serif;font-size:14px;line-height:1.65;color:var(--text);background:var(--bg);min-height:100vh}
+
+.top-bar{background:#F0F1F5;border-bottom:1px solid var(--border);height:36px;line-height:36px;font-size:12px;color:var(--text-s);display:flex;justify-content:space-between;padding:0 40px}
+.top-bar a{color:var(--text-s);text-decoration:none;margin-left:16px}
+.top-bar a:hover{color:var(--primary)}
+
+.logo-bar{background:var(--white);padding:12px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.logo-bar .logo-wrap{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo-bar .logo-icon{width:42px;height:42px;background:var(--primary);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff}
+.logo-bar h1{font-size:18px;font-weight:700;color:var(--primary);letter-spacing:1px}
+.logo-bar .sub{font-size:11px;color:var(--text-l);margin-left:6px;font-weight:400}
+.logo-bar .back-link{display:flex;align-items:center;gap:6px;color:var(--text-s);text-decoration:none;font-size:13px;transition:all 0.2s}
+.logo-bar .back-link:hover{color:var(--primary)}
+.logo-bar .back-link .arr{transition:transform 0.2s}
+.logo-bar .back-link:hover .arr{transform:translateX(-3px)}
+
+.breadcrumb{max-width:1100px;margin:0 auto;padding:20px 40px 0;font-size:12px;color:var(--text-l)}
+.breadcrumb a{color:var(--primary);text-decoration:none}
+.breadcrumb a:hover{text-decoration:underline}
+.breadcrumb span{margin:0 5px}
+
+.main{max-width:1100px;margin:0 auto;padding:20px 40px 60px;display:grid;grid-template-columns:2fr 1fr;gap:24px}
+
+.preview-frame{background:var(--white);border:1px solid var(--border);border-radius:6px;overflow:hidden}
+.preview-bar{display:flex;align-items:center;gap:6px;padding:8px 14px;background:#F8F9FA;border-bottom:1px solid var(--border)}
+.preview-bar i{width:8px;height:8px;border-radius:50%}
+.preview-bar i:nth-child(1){background:#E0D5C5}i:nth-child(2){background:#D5C8B5}i:nth-child(3){background:#C8BAA5}
+.preview-bar .url{flex:1;margin:0 10px;font-size:11px;color:var(--text-l);background:var(--white);padding:4px 10px;border-radius:3px;border:1px solid var(--border);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.preview-visual{aspect-ratio:16/10;background:linear-gradient(145deg,#E8ECF1,#DCE3EA 30%,#E0E6ED 60%,#D5DDE5);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative}
+.preview-visual .file-card{width:100px;height:120px;background:var(--white);border-radius:5px;box-shadow:0 4px 16px rgba(0,0,0,0.08);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;transition:all 0.3s}
+.preview-visual:hover .file-card{transform:translateY(-4px);box-shadow:0 12px 32px rgba(0,0,0,0.12)}
+.preview-hint{position:absolute;bottom:14px;right:16px;font-size:11px;color:var(--text-l)}
+.file-note{text-align:center;margin-top:8px;font-size:12px;color:var(--text-l)}
+.file-note .tag-label{padding:3px 14px;border-radius:12px;background:var(--primary-l);color:var(--primary);font-weight:600;font-size:11px}
+
+/* Meta */
+.area-meta{background:var(--white);border:1px solid var(--border);border-radius:6px;padding:24px}
+.area-meta h1{font-size:22px;font-weight:700;line-height:1.4;margin-bottom:12px}
+.area-meta .by{font-size:13px;color:var(--text-s);margin-bottom:12px}
+.area-meta .by strong{color:var(--text)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.tags span{padding:5px 14px;border-radius:3px;font-size:12px;color:var(--primary);background:var(--primary-l);font-weight:500}
+.desc{font-size:14px;color:var(--text-s);line-height:1.9;margin-bottom:18px}
+.nums-row{display:flex;gap:24px;padding:14px 0;border-top:1px solid var(--border-l);border-bottom:1px solid var(--border-l);margin-bottom:18px}
+.nums-row .num-item{text-align:center;flex:1}
+.nums-row .num-item .nv{font-size:22px;font-weight:700;color:var(--primary)}
+.nums-row .num-item .nl{font-size:11px;color:var(--text-l);margin-top:2px}
+.star-rating{display:flex;align-items:center;gap:6px;margin-bottom:16px}
+.star-rating .stars{color:var(--star);font-size:16px;letter-spacing:2px}
+.star-rating .score{font-weight:700;color:var(--star);font-size:16px}
+.star-rating .count{font-size:12px;color:var(--text-l)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 24px;border-radius:4px;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;border:none;transition:all 0.2s;letter-spacing:1px}
+.btn-fill{background:var(--primary);color:#fff}
+.btn-fill:hover{background:var(--primary-d)}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{background:#A01020}
+.btn-outline{background:var(--white);border:1px solid var(--border);color:var(--text-s)}
+.btn-outline:hover{border-color:var(--primary);color:var(--primary)}
+.act-row{display:flex;gap:8px;margin-top:8px}
+
+.lk-btn{display:inline-flex;align-items:center;gap:5px;padding:9px 18px;border:1px solid var(--border);border-radius:4px;background:var(--white);cursor:pointer;font-size:13px;color:var(--text-s);transition:all 0.2s;user-select:none;font-family:inherit;font-weight:600}
+.lk-btn:hover{border-color:var(--red);color:var(--red);background:var(--red-l)}
+.lk-btn.liked{border-color:var(--red);color:var(--red);background:var(--red-l)}
+.lk-btn:active{transform:scale(0.96)}
+
+/* Sidebar */
+.side-block{background:var(--white);border:1px solid var(--border);border-radius:6px;margin-bottom:16px;overflow:hidden}
+.side-block .side-hd{padding:12px 16px;border-bottom:1px solid var(--border);background:#FAFBFC;font-size:14px;font-weight:700}
+.side-block .side-body{padding:12px 16px}
+.uploader-info{text-align:center;padding:10px 0}
+.uploader-info .av{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#1A56A5,#3A7BD5);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;margin:0 auto 10px}
+.uploader-info .name{font-size:14px;font-weight:600;margin-bottom:4px}
+.uploader-info .role{font-size:11px;color:var(--text-l)}
+.uploader-info .res-count{font-size:12px;color:var(--primary);margin-top:6px}
+
+/* Comments */
+.comments{background:var(--white);border:1px solid var(--border);border-radius:6px;padding:24px;margin-top:24px}
+.comments h2{font-size:18px;font-weight:700;margin-bottom:18px;padding-bottom:10px;border-bottom:2px solid var(--primary);display:flex;align-items:center;gap:8px}
+.comments h2 .count{font-size:13px;color:var(--text-l);font-weight:400}
+.cmt{display:flex;gap:14px;padding:16px 0;border-bottom:1px solid var(--border-l)}
+.cmt-av{width:40px;height:40px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff}
+.cmt-body{flex:1}
+.cmt-body .who{font-weight:600;font-size:13px}
+.cmt-body .when{font-size:12px;color:var(--text-l);margin-left:8px}
+.cmt-body .tx{font-size:14px;color:var(--text-s);margin:6px 0 10px;line-height:1.75}
+.cmt-body .cmt-acts{display:flex;gap:16px}
+.cmt-body .cmt-acts button{background:none;border:none;font-size:12px;color:var(--text-l);cursor:pointer;padding:3px 8px;border-radius:4px;font-family:inherit;transition:all 0.2s}
+.cmt-body .cmt-acts button:hover{color:var(--primary);background:var(--primary-l)}
+.replies{margin-left:44px;padding-left:14px;border-left:2px solid var(--primary-l);margin-top:10px;max-height:0;overflow:hidden;transition:max-height 0.4s}
+.replies.open{max-height:200px}
+.cmt-box{margin-top:20px;padding:16px;background:var(--bg);border:1px solid var(--border);border-radius:6px}
+.cmt-box:focus-within{border-color:var(--primary)}
+.cmt-box textarea{width:100%;min-height:72px;border:none;outline:none;font-family:inherit;font-size:14px;resize:vertical;background:transparent;color:var(--text)}
+.cmt-box .cmt-ftr{display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border)}
+.cmt-box .cmt-ftr .cnt{font-size:12px;color:var(--text-l)}
+.cmt-box .cmt-ftr .cnt.warn{color:var(--red)}
+
+.footer-bar{background:#1A2B3C;text-align:center;padding:16px 40px;color:rgba(255,255,255,0.5);font-size:11px;margin-top:40px}
+.footer-bar a{color:rgba(255,255,255,0.5);text-decoration:none}
+</style>
+</head>
+<body>
+
+<div class="top-bar"><span>🏫 教育技术 · 数字媒体艺术专业教学资源平台</span><span><a href="#">关于我们</a><a href="#">帮助中心</a><a href="#">意见反馈</a></span></div>
+
+<div class="logo-bar">
+  <a href="index.html" class="logo-wrap"><div class="logo-icon">📘</div><h1>教学资源平台<span class="sub">| EduResource</span></h1></a>
+  <a href="index.html#res" class="back-link"><svg class="arr" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>返回资源中心</a>
+</div>
+
+<div class="breadcrumb"><a href="index.html">首页</a><span>&gt;</span><a href="index.html#res">资源中心</a><span>&gt;</span><a href="#">教育技术</a><span>&gt;</span>教学设计方法与策略</div>
+
+<div class="main">
+  <div class="area-left">
+    <div class="preview-frame">
+      <div class="preview-bar"><i></i><i></i><i></i><span class="url">教学设计方法与策略 — 从理论到实践.pdf</span></div>
+      <div class="preview-visual"><div class="file-card"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#1A56A5" stroke-width="1.5" opacity="0.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div><div class="preview-hint">点击预览全屏</div></div>
+    </div>
+    <div class="file-note"><span class="tag-label">PDF</span> 文档 · 2.4 MB · 124 页</div>
+
+    <div class="comments"><h2>评论区<span class="count">（12条评论）</span></h2>
+      <div class="cmt"><div class="cmt-av" style="background:linear-gradient(135deg,#5B8DB8,#4A7DA0)">李</div><div class="cmt-body"><div><span class="who">李老师</span><span class="when">3小时前</span></div><div class="tx">非常实用的资源。ADDIE模型部分讲解得特别清晰，已经推荐给了教研室同事。</div><div class="cmt-acts"><button>👍 23</button><button onclick="tr(this)">💬 回复</button></div><div class="replies"><div class="cmt" style="border:none;padding:10px 0 0"><div class="cmt-av" style="width:32px;height:32px;font-size:12px;background:var(--primary)">陈</div><div class="cmt-body"><div><span class="who">陈教授</span><span class="when">2小时前</span></div><div class="tx" style="font-size:13px">建议采用"三明治"模式：先简短讲授搭建框架，再以项目驱动探究，最后总结反思。</div><div class="cmt-acts"><button>👍 15</button></div></div></div></div></div></div>
+      <div class="cmt"><div class="cmt-av" style="background:linear-gradient(135deg,#D4A017,#C4946C)">王</div><div class="cmt-body"><div><span class="who">王同学</span><span class="when">昨天</span></div><div class="tx">逆向设计（UbD）部分尤其有启发，让我意识到教学目标应该是设计的起点而非终点。</div><div class="cmt-acts"><button>👍 8</button><button>💬 回复</button></div></div></div>
+      <div class="cmt"><div class="cmt-av" style="background:linear-gradient(135deg,#3C9D4E,#2E7D3E)">赵</div><div class="cmt-body"><div><span class="who">赵老师</span><span class="when">3天前</span></div><div class="tx">已经在课堂上实践了几个策略框架，效果很好。期待更多分享。</div><div class="cmt-acts"><button>👍 5</button><button>💬 回复</button></div></div></div>
+      <div class="cmt-box"><textarea placeholder="写下你的评论，参与讨论..." id="cInp" oninput="uc()" maxlength="500"></textarea><div class="cmt-ftr"><span class="cnt" id="cCnt">0/500</span><button class="btn btn-fill" style="height:36px;padding:0 20px;font-size:13px" disabled id="cSend" onclick="sc()">发 送</button></div></div>
+    </div>
+  </div>
+
+  <div class="area-right">
+    <div class="area-meta">
+      <h1>教学设计方法与策略 — 从理论到实践</h1>
+      <div class="star-rating"><span class="stars">★★★★★</span><span class="score">4.9</span><span class="count">(186人评价)</span></div>
+      <div class="by"><strong>陈教授</strong> · 发布于 2026年5月16日 · 教育技术专业</div>
+      <div class="tags"><span>教育技术</span><span>教案设计</span><span>教学方法</span><span>ADDIE模型</span></div>
+      <p class="desc">系统梳理当代教学设计的核心理论与实用策略，涵盖ADDIE模型、逆向教学设计（UbD）、基于项目的学习（PBL）等主流框架。结合高校课堂教学实际案例，分析如何根据学科特点选择适配的教学设计方法，并提供可操作的课堂实施指南。</p>
+      <div class="nums-row"><div class="num-item"><div class="nv">2,341</div><div class="nl">浏览</div></div><div class="num-item"><div class="nv" id="lc">186</div><div class="nl">点赞</div></div><div class="num-item"><div class="nv">12</div><div class="nl">评论</div></div><div class="num-item"><div class="nv">573</div><div class="nl">下载</div></div></div>
+      <button class="btn btn-red" id="dlBtn" onclick="hd()" style="width:100%;height:48px;font-size:15px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>下载资源</button>
+      <div class="act-row">
+        <button class="btn btn-outline" style="flex:1" id="colBtn" onclick="hc()">☆ 收藏</button>
+        <div class="lk-btn" id="lBtn" onclick="tl(event)"><span id="htIcon">♡</span> <span id="ln">186</span></div>
+      </div>
+    </div>
+
+    <div class="side-block" style="margin-top:16px"><div class="side-hd">👤 上传者信息</div><div class="side-body"><div class="uploader-info"><div class="av">陈</div><div class="name">陈教授</div><div class="role">教育技术专业 · 教授</div><div class="res-count">📚 已上传 23 条资源</div></div></div></div>
+
+    <div class="side-block"><div class="side-hd">📋 相关推荐</div><div class="side-body">
+      <div style="font-size:12px;line-height:2.2;color:var(--text-s)">
+        <div>📄 <a href="#" style="color:var(--primary)">项目式学习教学设计方案</a></div>
+        <div>📄 <a href="#" style="color:var(--primary)">教育技术在课堂中的应用研究</a></div>
+        <div>🎬 <a href="#" style="color:var(--primary)">微课制作：课堂导入技巧</a></div>
+        <div>📄 <a href="#" style="color:var(--primary)">试题库：高等数学精选习题集</a></div>
+      </div>
+    </div></div>
+  </div>
+</div>
+
+<div class="footer-bar"><p>教学资源管理与智能推荐系统 &copy; 2026 &nbsp;|&nbsp; 教育技术 · 数字媒体艺术专业资源平台</p></div>
+
+<script>
+function tr(btn){const r=btn.closest('.cmt-body').querySelector('.replies');if(r){r.classList.toggle('open');btn.textContent=r.classList.contains('open')?'🔼 收起':'💬 回复'}}
+function uc(){const l=document.getElementById('cInp').value.length,el=document.getElementById('cCnt');el.textContent=l+'/500';el.classList.toggle('warn',l>450);document.getElementById('cSend').disabled=l===0}
+function sc(){const inp=document.getElementById('cInp');if(!inp.value.trim())return;const btn=document.getElementById('cSend');btn.textContent='发送中...';btn.disabled=true;setTimeout(()=>{inp.value='';uc();btn.textContent='发 送'},500)}
+function hd(){const b=document.getElementById('dlBtn'),o=b.innerHTML;b.innerHTML='⏳ 准备下载...';b.disabled=true;setTimeout(()=>{b.innerHTML='✓ 下载完成';b.style.background='var(--ok)';setTimeout(()=>{b.innerHTML=o;b.style.background='';b.disabled=false},1800)},1000)}
+function hc(){const b=document.getElementById('colBtn');b.textContent='★ 已收藏';b.style.color='var(--gold)';b.style.borderColor='var(--gold)';setTimeout(()=>{b.textContent='☆ 收藏';b.style.color='';b.style.borderColor=''},1800)}
+function tl(ev){const b=document.getElementById('lBtn'),h=document.getElementById('htIcon'),ln=document.getElementById('ln'),lc=document.getElementById('lc'),liked=b.classList.contains('liked');if(!liked){b.classList.add('liked');h.textContent='♥';const n=parseInt(ln.textContent)+1;ln.textContent=n;lc.textContent=n}else{b.classList.remove('liked');h.textContent='♡';const n=parseInt(ln.textContent)-1;ln.textContent=n;lc.textContent=n}}
+</script>
+</body>
+</html>

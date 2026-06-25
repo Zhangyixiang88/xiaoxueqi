@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>竞赛活动 - 教学资源平台</title>
+  <link rel="stylesheet" href="css/common.css">
+  <script src="js/api.js"></script>
+  <style>
+    /* ===== Hero ===== */
+    .comp-hero{background:linear-gradient(135deg, #1A3A5C 0%, #1A56A5 40%, #2B6EC9 80%, #4A90D9 100%);padding:56px 40px 72px;text-align:center;color:#fff;position:relative;overflow:hidden}
+    .comp-hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Ccircle cx='40' cy='40' r='3'/%3E%3Ccircle cx='10' cy='10' r='2'/%3E%3Ccircle cx='70' cy='20' r='2'/%3E%3Ccircle cx='20' cy='70' r='2'/%3E%3Ccircle cx='65' cy='60' r='2'/%3E%3C/g%3E%3C/svg%3E")}
+    .comp-hero .live-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);padding:6px 18px;border-radius:20px;font-size:13px;font-weight:600;margin-bottom:20px;position:relative;z-index:2}
+    .comp-hero .live-badge .pulse{width:10px;height:10px;border-radius:50%;background:var(--red);animation:pulseDot 1.5s ease-in-out infinite}
+    @keyframes pulseDot{0%,100%{box-shadow:0 0 0 0 rgba(196,18,48,0.6)}50%{box-shadow:0 0 0 10px rgba(196,18,48,0)}}
+    .comp-hero .hero-title{font-size:42px;font-weight:800;letter-spacing:4px;margin-bottom:12px;position:relative;z-index:2}
+    .comp-hero .hero-sub{font-size:16px;opacity:0.85;margin-bottom:10px;position:relative;z-index:2;letter-spacing:1px}
+    .comp-hero .countdown{font-size:20px;font-weight:700;color:var(--gold);position:relative;z-index:2;margin-bottom:24px;display:inline-block;background:rgba(0,0,0,0.2);padding:8px 24px;border-radius:20px;letter-spacing:1px}
+    .comp-hero .hero-meta{display:flex;justify-content:center;gap:36px;position:relative;z-index:2;flex-wrap:wrap}
+    .comp-hero .hero-meta .hm-item{text-align:center}
+    .comp-hero .hero-meta .hm-item .hm-label{font-size:12px;opacity:0.7;margin-bottom:4px}
+    .comp-hero .hero-meta .hm-item .hm-value{font-size:15px;font-weight:700}
+
+    /* ===== 时间线 ===== */
+    .timeline-wrap{padding:48px 0}
+    .timeline-wrap .tl-title{text-align:center;font-size:24px;font-weight:700;color:var(--text);margin-bottom:36px}
+    .timeline{position:relative;padding-left:50%}
+    .timeline::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:3px;background:var(--border);transform:translateX(-50%)}
+    .tl-item{position:relative;margin-bottom:36px;display:flex}
+    .tl-item:nth-child(odd){flex-direction:row}
+    .tl-item:nth-child(even){flex-direction:row-reverse}
+    .tl-item .tl-dot{position:absolute;left:50%;top:20px;width:16px;height:16px;border-radius:50%;background:var(--primary);border:3px solid #fff;box-shadow:0 0 0 3px var(--primary);transform:translate(-50%,-50%);z-index:2}
+    .tl-item.over .tl-dot{background:var(--text-l);box-shadow:0 0 0 3px var(--text-l)}
+    .tl-item .tl-card{width:44%;background:var(--white);border:1px solid var(--border);border-radius:8px;padding:24px;transition:all 0.25s;position:relative}
+    .tl-item .tl-card:hover{box-shadow:0 6px 24px rgba(0,0,0,0.08);border-color:var(--primary)}
+    .tl-item .tl-card .tl-badge{display:inline-block;padding:3px 12px;border-radius:12px;font-size:11px;font-weight:600;margin-bottom:10px}
+    .tl-item .tl-card .tl-badge.live{background:var(--red-l);color:var(--red)}
+    .tl-item .tl-card .tl-badge.over{background:var(--bg);color:var(--text-l)}
+    .tl-item .tl-card .tl-card-title{font-size:17px;font-weight:700;color:var(--text);margin-bottom:8px}
+    .tl-item .tl-card .tl-card-desc{font-size:13px;color:var(--text-s);line-height:1.7;margin-bottom:12px}
+    .tl-item .tl-card .tl-card-meta{font-size:12px;color:var(--text-l);display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px}
+    .tl-item .tl-card .tl-card-meta span{display:flex;align-items:center;gap:4px}
+    .tl-item .tl-card .tl-card-act{display:flex;gap:10px}
+    .tl-item .tl-card .tl-card-act a{padding:7px 20px;border-radius:4px;font-size:13px;font-weight:600;transition:all 0.2s}
+    .tl-item .tl-card .tl-card-act .act-primary{background:var(--primary);color:#fff;text-decoration:none}
+    .tl-item .tl-card .tl-card-act .act-primary:hover{background:var(--primary-d)}
+    .tl-item .tl-card .tl-card-act .act-ghost{border:1px solid var(--border);color:var(--text-s);text-decoration:none}
+    .tl-item .tl-card .tl-card-act .act-ghost:hover{border-color:var(--primary);color:var(--primary)}
+
+    @media (max-width:768px){
+      .timeline{padding-left:24px}
+      .timeline::before{left:24px}
+      .tl-item{flex-direction:row!important}
+      .tl-item .tl-dot{left:24px}
+      .tl-item .tl-card{width:calc(100% - 48px);margin-left:28px}
+      .comp-hero .hero-title{font-size:28px}
+      .comp-hero .hero-meta{gap:20px}
+    }
+
+    /* ===== 抽签模拟区 ===== */
+    .lottery-section{padding:48px 0;text-align:center}
+    .lottery-section .lot-title{font-size:24px;font-weight:700;color:var(--text);margin-bottom:8px}
+    .lottery-section .lot-desc{font-size:13px;color:var(--text-l);margin-bottom:32px}
+    .lottery-box{display:flex;flex-direction:column;align-items:center;gap:24px}
+    .wheel-wrap{position:relative;width:280px;height:280px}
+    .wheel{width:100%;height:100%;border-radius:50%;background:conic-gradient(from 0deg,
+      #1A56A5 0deg 7.2deg, #fff 7.2deg 14.4deg, #D4A017 14.4deg 21.6deg, #fff 21.6deg 28.8deg,
+      #C41230 28.8deg 36deg, #fff 36deg 43.2deg, #3C9D4E 43.2deg 50.4deg, #fff 50.4deg 57.6deg,
+      #7B1FA2 57.6deg 64.8deg, #fff 64.8deg 72deg, #1A56A5 72deg 79.2deg, #fff 79.2deg 86.4deg,
+      #D4A017 86.4deg 93.6deg, #fff 93.6deg 100.8deg, #C41230 100.8deg 108deg, #fff 108deg 115.2deg,
+      #3C9D4E 115.2deg 122.4deg, #fff 122.4deg 129.6deg, #7B1FA2 129.6deg 136.8deg, #fff 136.8deg 144deg,
+      #1A56A5 144deg 151.2deg, #fff 151.2deg 158.4deg, #D4A017 158.4deg 165.6deg, #fff 165.6deg 172.8deg,
+      #C41230 172.8deg 180deg, #fff 180deg 187.2deg, #3C9D4E 187.2deg 194.4deg, #fff 194.4deg 201.6deg,
+      #7B1FA2 201.6deg 208.8deg, #fff 208.8deg 216deg, #1A56A5 216deg 223.2deg, #fff 223.2deg 230.4deg,
+      #D4A017 230.4deg 237.6deg, #fff 237.6deg 244.8deg, #C41230 244.8deg 252deg, #fff 252deg 259.2deg,
+      #3C9D4E 259.2deg 266.4deg, #fff 266.4deg 273.6deg, #7B1FA2 273.6deg 280.8deg, #fff 280.8deg 288deg,
+      #1A56A5 288deg 295.2deg, #fff 295.2deg 302.4deg, #D4A017 302.4deg 309.6deg, #fff 309.6deg 316.8deg,
+      #C41230 316.8deg 324deg, #fff 324deg 331.2deg, #3C9D4E 331.2deg 338.4deg, #fff 338.4deg 345.6deg,
+      #7B1FA2 345.6deg 352.8deg, #fff 352.8deg 360deg
+    );position:relative;border:4px solid var(--primary);box-shadow:0 0 0 8px rgba(26,86,165,0.08),0 8px 32px rgba(0,0,0,0.12);transition:transform 3.5s cubic-bezier(0.17,0.67,0.12,0.99)}
+    .wheel .pointer{position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:24px solid var(--red);z-index:3;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.2))}
+    .wheel .center-dot{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;background:var(--white);border:3px solid var(--primary);z-index:2;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;color:var(--primary)}
+    .lot-result{margin-top:20px;font-size:18px;font-weight:700;color:var(--primary)}
+    .lot-result .lot-num{display:inline-block;font-size:48px;font-weight:800;color:var(--red);margin:0 8px;vertical-align:middle}
+    .lot-btn{padding:12px 36px;background:var(--primary);color:#fff;border:none;border-radius:4px;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.2s;letter-spacing:1px}
+    .lot-btn:hover{background:var(--primary-d);transform:translateY(-1px)}
+    .lot-btn:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+  </style>
+</head>
+<body>
+
+<!-- ===== 顶部通栏 ===== -->
+<div class="top-bar">
+  <span>🏫 北京数字艺术与教育技术学院 · 教学资源平台</span>
+  <span id="topUserInfo" class="user-info"></span>
+</div>
+
+<!-- ===== LOGO区 ===== -->
+<div class="logo-bar">
+  <a href="index.html" class="logo-wrap">
+    <div class="logo-icon">📚</div>
+    <div>
+      <h1>教学资源平台</h1>
+      <div class="sub">TEACHING RESOURCE PLATFORM</div>
+    </div>
+  </a>
+  <div class="logo-r">
+    <div class="search-box">
+      <input type="text" id="mainSearch" placeholder="搜索课程、课件、视频、文档…" onkeydown="if(event.key==='Enter')doSearch()">
+      <button onclick="doSearch()">🔍 搜索</button>
+    </div>
+    <a href="upload.html" class="upload-btn">📤 上传资源</a>
+  </div>
+</div>
+
+<!-- ===== 主导航 ===== -->
+<nav class="main-nav">
+  <div class="nav-links">
+    <a href="index.html">首 页</a>
+    <a href="search.html">资源中心</a>
+    <a href="works.html">作品展示</a>
+    <a href="competition.html" class="here">竞赛活动</a>
+    <a href="ppt-designer.html">AI PPT 设计</a>
+  </div>
+  <div class="user-actions">
+    <div id="loginBtns" style="display:flex;gap:10px">
+      <button class="btn-login" onclick="openMod('loginMod')">登 录</button>
+      <button class="btn-reg" onclick="openMod('regMod')">注 册</button>
+    </div>
+    <div id="userDropdown" class="user-dropdown">
+      <button class="drop-btn"><span>👤</span> <span id="userName">用户</span> ▾</button>
+      <div class="drop-menu">
+        <a href="profile.html">个人中心</a>
+        <a href="my-resources.html">我的资源</a>
+        <a href="my-works.html">我的作品</a>
+        <a href="javascript:doLogout()" style="color:var(--red)">退出登录</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== Toast容器 ===== -->
+<div id="toasts" class="toasts"></div>
+
+<!-- ===== Hero ===== -->
+<section class="comp-hero">
+  <div class="live-badge"><span class="pulse"></span> 小学期实践比赛 · 火热进行中</div>
+  <h1 class="hero-title">小学期实践比赛</h1>
+  <p class="hero-sub">以赛促学 · 以赛促教 · 展现数字媒体与教育技术风采</p>
+  <div class="countdown" id="countdown">距离比赛截止：-- 天 -- 时 -- 分 -- 秒</div>
+  <div class="hero-meta">
+    <div class="hm-item"><div class="hm-label">📅 抽签日期</div><div class="hm-value">2026-06-25</div></div>
+    <div class="hm-item"><div class="hm-label">📝 评审日期</div><div class="hm-value">2026-07-06 ~ 07-10</div></div>
+    <div class="hm-item"><div class="hm-label">👥 参赛人数</div><div class="hm-value" id="heroSubCount">--</div></div>
+    <div class="hm-item"><div class="hm-label">🏆 奖项数</div><div class="hm-value">一等奖 1 / 二等奖 2 / 三等奖 3</div></div>
+  </div>
+</section>
+
+<!-- ===== 时间线 ===== -->
+<div class="wrap">
+  <div class="timeline-wrap">
+    <h2 class="tl-title">📋 竞赛列表</h2>
+    <div class="timeline" id="timeline">
+      <div class="loading">加载中...</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 抽签模拟 ===== -->
+<div class="wrap">
+  <div class="lottery-section">
+    <h2 class="lot-title">🎰 抽签模拟器</h2>
+    <p class="lot-desc">点击按钮随机抽取参赛序号（1-50），体验线上抽签流程</p>
+    <div class="lottery-box">
+      <div class="wheel-wrap">
+        <div class="wheel" id="wheel"></div>
+        <div class="pointer"></div>
+        <div class="center-dot" id="centerNum">?</div>
+      </div>
+      <div class="lot-result" id="lotResult"></div>
+      <button class="lot-btn" id="lotBtn" onclick="spinWheel()">🎯 开始抽签</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 页脚 ===== -->
+<div class="footer-links">
+  <div class="fl-grid">
+    <div class="fl-col">
+      <h5>关于平台</h5>
+      <a href="#">平台简介</a>
+      <a href="#">发展历程</a>
+      <a href="#">联系我们</a>
+    </div>
+    <div class="fl-col">
+      <h5>资源导航</h5>
+      <a href="search.html">资源中心</a>
+      <a href="search.html?major=EDUCATION_TECH">教育技术</a>
+      <a href="search.html?major=DIGITAL_MEDIA">数字媒体艺术</a>
+    </div>
+    <div class="fl-col">
+      <h5>创作与竞赛</h5>
+      <a href="works.html">作品展示</a>
+      <a href="competition.html">竞赛活动</a>
+      <a href="ppt-designer.html">AI PPT 设计</a>
+    </div>
+    <div class="fl-col">
+      <h5>帮助与支持</h5>
+      <a href="#">使用指南</a>
+      <a href="#">常见问题</a>
+      <a href="#">意见反馈</a>
+    </div>
+  </div>
+</div>
+<div class="footer-bar">
+  © 2026 北京数字艺术与教育技术学院 · 教学资源平台 | 京ICP备XXXXXXXX号 | 技术支持：教育技术中心
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+// ===== 倒计时 =====
+function updateCountdown() {
+  const target = new Date('2026-07-05T00:00:00');
+  const now = new Date();
+  const diff = target - now;
+  if (diff <= 0) {
+    document.getElementById('countdown').textContent = '比赛已截止';
+    return;
+  }
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+  const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+  const secs = Math.floor((diff % (1000 * 60)) / 1000);
+  document.getElementById('countdown').textContent =
+    `距离比赛截止：${days} 天 ${String(hours).padStart(2,'0')} 时 ${String(mins).padStart(2,'0')} 分 ${String(secs).padStart(2,'0')} 秒`;
+}
+
+// ===== 搜索跳转 =====
+function doSearch() {
+  const kw = document.getElementById('mainSearch').value.trim();
+  if (kw) {
+    window.location.href = 'search.html?keyword=' + encodeURIComponent(kw);
+  } else {
+    window.location.href = 'search.html';
+  }
+}
+
+// ===== 加载竞赛列表 =====
+async function loadCompetitions() {
+  const tl = document.getElementById('timeline');
+  try {
+    const res = await Api.get('/competition', { status: '', page: 0, size: 20 });
+    if (res.code !== 200 || !res.data) {
+      tl.innerHTML = '<div class="empty-state"><div class="empty-icon">📭</div><p>暂无竞赛数据</p></div>';
+      return;
+    }
+    const list = res.data.content || [];
+    if (list.length === 0) {
+      tl.innerHTML = '<div class="empty-state"><div class="empty-icon">📋</div><p>暂无竞赛活动</p></div>';
+      return;
+    }
+    // 统计参赛人数
+    const totalSub = list.reduce((s, c) => s + (c.submissionCount || 0), 0);
+    document.getElementById('heroSubCount').textContent = formatCount(totalSub || list.length * 3);
+
+    tl.innerHTML = list.map((c, i) => {
+      const isOver = c.status === 'CLOSED' || c.status === 'COMPLETED';
+      const badgeCls = isOver ? 'over' : 'live';
+      const badgeText = isOver ? '已结束' : '进行中';
+      return `<div class="tl-item${isOver ? ' over' : ''}">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <span class="tl-badge ${badgeCls}">${badgeText}</span>
+          <div class="tl-card-title">${escapeHtml(c.title)}</div>
+          <div class="tl-card-desc">${escapeHtml(c.description || '暂无描述')}</div>
+          <div class="tl-card-meta">
+            <span>📅 截止：${formatDate(c.deadline)}</span>
+            <span>🎲 抽签：${formatDate(c.lotteryDate)}</span>
+            <span>📤 提交：${c.submissionCount || 0} 份</span>
+          </div>
+          <div class="tl-card-act">
+            <a href="competition-detail.html?id=${c.id}" class="act-primary">查看详情</a>
+            ${c.status === 'COMPLETED' ? `<a href="competition-results.html?id=${c.id}" class="act-ghost">🏆 查看排名</a>` : ''}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  } catch (err) {
+    tl.innerHTML = '<div class="empty-state"><div class="empty-icon">⚠️</div><p>加载失败：' + escapeHtml(err.message) + '</p></div>';
+  }
+}
+
+// ===== 抽签转盘 =====
+let spinning = false;
+function spinWheel() {
+  if (spinning) return;
+  spinning = true;
+  const btn = document.getElementById('lotBtn');
+  btn.disabled = true;
+  btn.textContent = '抽签中...';
+  document.getElementById('lotResult').innerHTML = '';
+  document.getElementById('centerNum').textContent = '...';
+
+  const wheel = document.getElementById('wheel');
+  const num = Math.floor(Math.random() * 50) + 1;
+  // 每个数字对应 360/50 = 7.2deg，多转几圈
+  const targetDeg = num * 7.2;
+  const totalDeg = 360 * 8 + targetDeg; // 8 full rotations + target
+
+  wheel.style.transform = `rotate(${totalDeg}deg)`;
+
+  setTimeout(() => {
+    spinning = false;
+    btn.disabled = false;
+    btn.textContent = '🎯 开始抽签';
+    document.getElementById('centerNum').textContent = num;
+    document.getElementById('lotResult').innerHTML = '🎉 抽签结果：<span class="lot-num">' + num + '</span> 号';
+  }, 3600);
+}
+
+// ===== HTML转义 =====
+function escapeHtml(str) {
+  if (!str) return '';
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ===== 页面初始化 =====
+document.addEventListener('DOMContentLoaded', () => {
+  initAuth();
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+  loadCompetitions();
+});
+</script>
+
+</body>
+</html>

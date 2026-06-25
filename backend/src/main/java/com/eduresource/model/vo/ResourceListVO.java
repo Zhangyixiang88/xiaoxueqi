@@ -1,0 +1,20 @@
+package com.eduresource.model.vo;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.util.List;
+
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
+public class ResourceListVO {
+    private List<ResourceVO> content;
+    private long totalElements;
+    private int totalPages;
+    private int number;
+    private int size;
+}

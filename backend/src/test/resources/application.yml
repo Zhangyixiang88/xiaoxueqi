@@ -1,0 +1,48 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;MODE=MySQL
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+    show-sql: true
+  sql:
+    init:
+      mode: never
+  elasticsearch:
+    uris: localhost:9200
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.elasticsearch.ElasticsearchClientAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
+      - org.springframework.boot.autoconfigure.data.redis.RedisRepositoriesAutoConfiguration
+
+jwt:
+  secret: TestSecretKeyForJWTTokenGenerationAndValidation2026
+  expiration: 3600000
+
+minio:
+  endpoint: http://localhost:9000
+  access-key: test
+  secret-key: test
+  bucket: test
+
+kkfileview:
+  base-url: http://localhost:8012
+
+password-reset:
+  token-expiration: 3600000
+  secret-key: TestPasswordResetSecretKey
+
+async:
+  core-pool-size: 1
+  max-pool-size: 2
+  queue-capacity: 10
+
+file:
+  upload-dir: ./test-uploads

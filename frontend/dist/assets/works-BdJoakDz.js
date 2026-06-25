@@ -1,0 +1,1 @@
+import{e as s}from"./index-B75jL8ZW.js";const o={list:e=>s.get("/works",{params:e}),detail:e=>s.get(`/works/${e}`),create:e=>s.post("/works/create",e),submit:e=>s.post(`/works/${e}/submit`),delete:e=>s.delete(`/works/${e}`),myList:e=>s.get("/works/my",{params:{page:e,size:20}})};export{o as w};

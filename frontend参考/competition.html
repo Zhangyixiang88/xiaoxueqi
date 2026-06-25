@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>竞赛活动 — 教学资源平台</title>
+<style>
+:root {
+  --primary:#1A56A5;--primary-d:#0F3D7A;--primary-l:#E8F0FA;
+  --red:#C41230;--gold:#D4A017;--gold-l:#FFF8E8;
+  --text:#222;--text-s:#555;--text-l:#999;--star:#F5A623;
+  --bg:#F3F4F7;--white:#FFF;--border:#E2E5EA;--ok:#3C9D4E;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Microsoft YaHei","微软雅黑","PingFang SC",sans-serif;font-size:14px;line-height:1.65;color:var(--text);background:var(--bg);min-height:100vh}
+
+.top-bar{background:#F0F1F5;border-bottom:1px solid var(--border);height:36px;line-height:36px;font-size:12px;color:var(--text-s);display:flex;justify-content:space-between;padding:0 40px}
+.top-bar a{color:var(--text-s);text-decoration:none;margin-left:16px}
+
+.logo-bar{background:var(--white);padding:12px 40px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.logo-bar .logo-wrap{display:flex;align-items:center;gap:12px;text-decoration:none}
+.logo-bar .logo-icon{width:42px;height:42px;background:var(--primary);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:20px;color:#fff}
+.logo-bar h1{font-size:18px;font-weight:700;color:var(--primary);letter-spacing:1px}
+.logo-bar .sub{font-size:11px;color:var(--text-l);margin-left:6px;font-weight:400}
+
+.main-nav{background:var(--primary);padding:0 40px;display:flex;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,0.12)}
+.main-nav .nav-links{display:flex;list-style:none}
+.main-nav .nav-links a{display:block;padding:14px 28px;color:rgba(255,255,255,0.9);font-size:15px;font-weight:500;text-decoration:none;transition:all 0.2s;letter-spacing:1px}
+.main-nav .nav-links a:hover{color:#fff;background:rgba(255,255,255,0.08)}
+.main-nav .nav-links a.here{color:#fff;background:rgba(255,255,255,0.12);font-weight:700}
+.main-nav .nav-links a.here::after{content:'';position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:30px;height:3px;background:var(--gold);border-radius:2px 2px 0 0}
+.main-nav .nav-links a{position:relative}
+
+.hero-ct{background:linear-gradient(180deg,#155299,#1B5EAD 50%,#2E6FC5 100%);padding:50px 40px 60px;text-align:center;color:#fff;position:relative;overflow:hidden}
+.hero-ct::before{content:'';position:absolute;inset:0;opacity:0.04;background:url("data:image/svg+xml,%3Csvg width='40' height='40' viewBox='0 0 40 40' xmlns='http://www.w3.org/2000/svg'%3E%3Ccircle cx='20' cy='20' r='1.5' fill='%23fff'/%3E%3C/svg%3E")}
+.hero-ct .live-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 20px;background:rgba(255,255,255,0.12);border-radius:20px;font-size:13px;margin-bottom:18px;border:1px solid rgba(255,255,255,0.15)}
+.hero-ct .live-badge .dot{width:8px;height:8px;border-radius:50%;background:#4CFF6F;animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(76,255,111,0.6)}50%{box-shadow:0 0 0 10px rgba(76,255,111,0)}}
+.hero-ct h1{font-size:36px;font-weight:700;letter-spacing:3px;margin-bottom:10px;position:relative;z-index:1}
+.hero-ct .hero-sub{font-size:16px;opacity:0.9;margin-bottom:28px;position:relative;z-index:1}
+
+.countdown{display:inline-flex;align-items:center;gap:16px;position:relative;z-index:1}
+.countdown .cd-ring{width:140px;height:140px;position:relative}
+.countdown .cd-ring svg{transform:rotate(-90deg)}
+.countdown .cd-ring .track{fill:none;stroke:rgba(255,255,255,0.15);stroke-width:4}
+.countdown .cd-ring .progress{fill:none;stroke:#FFD54F;stroke-width:4;stroke-linecap:round;transition:stroke-dashoffset 0.5s}
+.cd-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cd-text .cd-days{font-size:38px;font-weight:700;line-height:1}
+.cd-text .cd-lbl{font-size:12px;opacity:0.7}
+.cd-text .cd-time{font-size:13px;opacity:0.8;margin-top:3px}
+
+.hero-meta{display:flex;gap:30px;justify-content:center;margin-top:24px;font-size:13px;position:relative;z-index:1}
+.hero-meta span{display:flex;align-items:center;gap:6px;padding:8px 18px;background:rgba(255,255,255,0.08);border-radius:20px;border:1px solid rgba(255,255,255,0.12)}
+
+.section{max-width:1000px;margin:0 auto;padding:40px}
+.section-title{display:flex;align-items:center;gap:12px;margin-bottom:24px;padding-bottom:10px;border-bottom:2px solid var(--primary)}
+.section-title .icon-block{width:28px;height:28px;background:var(--primary);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff}
+.section-title h2{font-size:20px;font-weight:700;letter-spacing:1px}
+
+.tl{position:relative}
+.tl::before{content:'';position:absolute;left:18px;top:8px;bottom:8px;width:2px;background:var(--border)}
+.tl-item{position:relative;padding-left:44px;margin-bottom:24px}
+.tl-dot{position:absolute;left:10px;top:14px;width:17px;height:17px;border-radius:50%;background:var(--white);border:2px solid var(--border);z-index:1;transition:all 0.3s}
+.tl-item.active .tl-dot{background:var(--primary);border-color:var(--primary);box-shadow:0 0 0 6px rgba(26,86,165,0.1)}
+.tl-item.old .tl-card{opacity:0.5}
+
+.tl-card{background:var(--white);border:1px solid var(--border);border-radius:6px;padding:22px 24px;transition:all 0.25s}
+.tl-item.active .tl-card{border-left:3px solid var(--primary)}
+.tl-card:hover{box-shadow:0 4px 20px rgba(0,0,0,0.06);transform:translateY(-2px)}
+.tl-card .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}
+.tl-card .head h3{font-size:16px;font-weight:700}
+.badge{padding:4px 14px;border-radius:12px;font-size:11px;font-weight:600}
+.badge.live{background:rgba(60,157,78,0.08);color:var(--ok)}.badge.over{background:#f0f0f0;color:var(--text-l)}
+.tl-card .desc{font-size:14px;color:var(--text-s);line-height:1.7;margin-bottom:8px}
+.tl-card .dates{display:flex;gap:20px;font-size:12px;color:var(--text-l);margin-bottom:8px}
+.tl-card .bot{display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border-l)}
+.tl-card .bot .cnt{font-size:12px;color:var(--text-l)}
+.tl-card .bot a{font-size:13px;color:var(--primary);text-decoration:none;font-weight:600;display:flex;align-items:center;gap:4px}
+.tl-card .bot a:hover{text-decoration:underline}
+
+.lot-sec{max-width:1000px;margin:0 auto;padding:20px 40px 80px}
+.lot-inner{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:48px 24px;text-align:center}
+.lot-inner h3{font-size:24px;font-weight:700;margin-bottom:6px}
+.lot-inner .lot-sub{font-size:14px;color:var(--text-l);margin-bottom:32px}
+
+.wheel-outer{width:260px;height:260px;border-radius:50%;padding:10px;margin:0 auto 24px;background:conic-gradient(from -90deg,var(--primary) 0deg 30deg,var(--gold) 30deg 60deg,var(--primary) 60deg 90deg,var(--gold) 90deg 120deg,var(--primary) 120deg 150deg,var(--gold) 150deg 180deg,var(--primary) 180deg 210deg,var(--gold) 210deg 240deg,var(--primary) 240deg 270deg,var(--gold) 270deg 300deg,var(--primary) 300deg 330deg,var(--gold) 330deg 360deg);box-shadow:0 8px 40px rgba(0,0,0,0.1);transition:transform 3.5s cubic-bezier(0.12,0.86,0.22,0.98)}
+.wheel-inner{width:100%;height:100%;border-radius:50%;background:var(--white);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 2px 12px rgba(0,0,0,0.06)}
+.wheel-num{font-size:56px;font-weight:700;color:var(--text);transition:transform 0.4s}
+.wheel-num.pop{transform:scale(1.3);color:var(--red)}
+.wheel-notch{position:relative;top:-14px;left:50%;transform:translateX(-50%);width:26px;height:26px;background:linear-gradient(180deg,#F5C842,var(--gold));border-radius:6px 6px 50% 50%;z-index:3;box-shadow:0 3px 12px rgba(212,160,23,0.4)}
+
+.lot-btn{width:160px;height:50px;border-radius:25px;background:var(--red);color:#fff;border:none;font-family:inherit;font-size:17px;font-weight:700;cursor:pointer;transition:all 0.25s;letter-spacing:2px}
+.lot-btn:hover:not(:disabled){background:#A01020;transform:translateY(-2px);box-shadow:0 6px 20px rgba(196,18,48,0.3)}
+.lot-btn:disabled{background:var(--border);color:var(--text-l);cursor:not-allowed}
+
+.result-num{font-size:44px;font-weight:700;color:var(--primary);margin-top:20px;opacity:0;transform:scale(0.3);transition:all 0.5s}
+.result-num.show{opacity:1;transform:scale(1)}
+.result-label{font-size:14px;color:var(--text-s);margin-top:6px;opacity:0;transition:opacity 0.4s 0.2s}
+.result-label.show{opacity:1}
+
+.footer-bar{background:#1A2B3C;text-align:center;padding:16px 40px;color:rgba(255,255,255,0.5);font-size:11px;margin-top:40px}
+</style>
+</head>
+<body>
+
+<div class="top-bar"><span>🏫 教育技术 · 数字媒体艺术专业教学资源平台</span><span><a href="#">关于我们</a><a href="#">意见反馈</a></span></div>
+<div class="logo-bar"><a href="index.html" class="logo-wrap"><div class="logo-icon">📘</div><h1>教学资源平台<span class="sub">| EduResource</span></h1></a></div>
+<nav class="main-nav"><ul class="nav-links"><li><a href="index.html">首页</a></li><li><a href="index.html#res">资源中心</a></li><li><a href="index.html#works">作品展示</a></li><li><a href="competition.html" class="here">竞赛活动</a></li><li><a href="ppt-designer.html">AI PPT 设计</a></li></ul></nav>
+
+<section class="hero-ct">
+  <div class="live-badge"><span class="dot"></span> 进行中</div>
+  <h1>小学期实践比赛</h1>
+  <p class="hero-sub">教育技术 · 数字媒体艺术 — 展示专业技能与创意才华</p>
+  <div class="countdown"><div class="cd-ring"><svg viewBox="0 0 140 140" width="140" height="140"><circle class="track" cx="70" cy="70" r="64"/><circle class="progress" id="cdp" cx="70" cy="70" r="64" stroke-dasharray="402.12" stroke-dashoffset="0"/></svg><div class="cd-text"><div class="cd-days" id="cdd">12</div><div class="cd-lbl">天</div><div class="cd-time" id="cdt">08:24:36</div></div></div></div>
+  <div class="hero-meta"><span>🎲 抽签：2026/07/08</span><span>📝 评审：2026/07/10 - 15</span><span>👥 已参赛：47 人</span><span>🏆 设奖：12 名</span></div>
+</section>
+
+<section class="section"><div class="section-title"><div class="icon-block">📋</div><h2>竞赛时间线</h2></div>
+  <div class="tl">
+    <div class="tl-item active"><div class="tl-dot"></div><div class="tl-card"><div class="head"><h3>2026 小学期实践比赛</h3><span class="badge live">提交开放</span></div><div class="desc">涵盖微课设计、UI/UX、三维建模与动画、数字绘画、交互设计等方向。优秀作品收录至作品画廊并颁发荣誉证书。</div><div class="dates"><span>📅 提交截止：2026/07/05</span><span>🎲 抽签：2026/07/08</span><span>📝 评审：2026/07/10 - 15</span></div><div class="bot"><span class="cnt">已提交 47 份作品</span><a href="#">立即参赛 →</a></div></div></div>
+    <div class="tl-item old"><div class="tl-dot"></div><div class="tl-card"><div class="head"><h3>2025 秋季设计作品展</h3><span class="badge over">已完成</span></div><div class="desc">数字媒体艺术专业秋季学期优秀作品展评，涵盖UI设计、3D建模、动画制作和数字绘画等类别。</div><div class="dates"><span>📅 评审结束：2025/12/20</span><span>🏆 获奖 12 份</span></div><div class="bot"><span class="cnt">共 83 份作品</span><a href="#">查看结果 →</a></div></div></div>
+    <div class="tl-item old"><div class="tl-dot"></div><div class="tl-card"><div class="head"><h3>2025 微课教学创新大赛</h3><span class="badge over">已完成</span></div><div class="desc">面向教育技术专业的微课教学设计与制作比赛，聚焦教学创新与技术融合。</div><div class="dates"><span>📅 评审结束：2025/06/15</span><span>🏆 获奖 8 份</span></div><div class="bot"><span class="cnt">共 56 份作品</span><a href="#">查看结果 →</a></div></div></div>
+  </div>
+</section>
+
+<section class="lot-sec"><div class="lot-inner"><h3>抽签模拟</h3><p class="lot-sub">点击按钮，抽取你的参赛序号</p><div class="wheel-notch"></div><div class="wheel-outer" id="wheel"><div class="wheel-inner"><div class="wheel-num" id="wn">?</div></div></div><div><button class="lot-btn" id="lbtn" onclick="spin()">点击抽签</button></div><div class="result-num" id="resNum"></div><div class="result-label" id="resLabel"></div></div></section>
+
+<div class="footer-bar"><p>教学资源管理与智能推荐系统 &copy; 2026 &nbsp;|&nbsp; 教育技术 · 数字媒体艺术专业资源平台</p></div>
+
+<script>
+(function tick(){const deadline=new Date('2026-07-05T00:00:00'),totalSec=(deadline-new Date())/1000,totalDays=14,circ=402.12;if(totalSec<=0){document.getElementById('cdd').textContent='0';document.getElementById('cdt').textContent='已截止';document.getElementById('cdp').style.strokeDashoffset=circ;return}const days=Math.floor(totalSec/86400),h=Math.floor(totalSec%86400/3600),m=Math.floor(totalSec%3600/60),s=Math.floor(totalSec%60);document.getElementById('cdd').textContent=days;document.getElementById('cdt').textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;document.getElementById('cdp').style.strokeDashoffset=circ*(1-Math.min(totalSec/(totalDays*86400),1));setTimeout(tick,1000)})();
+let spinning=false;
+function spin(){if(spinning)return;spinning=true;const wheel=document.getElementById('wheel'),btn=document.getElementById('lbtn'),rn=document.getElementById('resNum'),rl=document.getElementById('resLabel'),num=document.getElementById('wn');rn.classList.remove('show');rl.classList.remove('show');num.classList.remove('pop');num.textContent='?';btn.textContent='抽签中...';btn.disabled=true;const deg=(parseFloat(wheel.dataset.r||0))+3600+Math.floor(Math.random()*360);wheel.style.transform=`rotate(${deg}deg)`;wheel.dataset.r=deg;let tc=0;const tkr=setInterval(()=>{num.textContent=Math.floor(Math.random()*50)+1;tc++;if(tc>28)clearInterval(tkr)},100);setTimeout(()=>{clearInterval(tkr);const n=Math.floor(Math.random()*50)+1;num.textContent=n;num.classList.add('pop');setTimeout(()=>{rn.textContent='序号 '+n;rl.textContent='请保存你的序号，用于后续查看成绩排名';rn.classList.add('show');rl.classList.add('show');btn.textContent='已完成';spinning=false},300)},3600)}
+</script>
+</body>
+</html>

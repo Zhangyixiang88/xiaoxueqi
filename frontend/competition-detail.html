@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>竞赛详情 - 教学资源平台</title>
+  <link rel="stylesheet" href="css/common.css">
+  <script src="js/api.js"></script>
+  <style>
+    .detail-header{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:32px;margin-bottom:24px}
+    .detail-header .dh-title-row{display:flex;align-items:center;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+    .detail-header .dh-title-row h2{font-size:24px;font-weight:700;color:var(--text)}
+    .detail-header .dh-desc{font-size:14px;color:var(--text-s);line-height:1.8;margin-bottom:20px}
+    .detail-header .dh-dates{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px}
+    .detail-header .dh-dates .dh-date-item{background:var(--primary-xl);border-radius:6px;padding:14px 16px}
+    .detail-header .dh-dates .dh-date-item .dt-label{font-size:11px;color:var(--text-l);margin-bottom:4px}
+    .detail-header .dh-dates .dh-date-item .dt-value{font-size:14px;font-weight:600;color:var(--text)}
+    .detail-header .dh-actions{display:flex;gap:12px;flex-wrap:wrap}
+    .detail-header .dh-actions a,.detail-header .dh-actions button{padding:10px 24px;border-radius:4px;font-size:14px;font-weight:600;cursor:pointer;font-family:inherit;transition:all 0.2s;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+    .detail-header .dh-actions .act-submit{background:var(--primary);color:#fff;border:none}
+    .detail-header .dh-actions .act-submit:hover{background:var(--primary-d)}
+    .detail-header .dh-actions .act-results{background:var(--gold);color:#fff;border:none}
+    .detail-header .dh-actions .act-results:hover{background:#B8860B}
+    .detail-header .dh-actions .act-review{background:var(--ok);color:#fff;border:none}
+    .detail-header .dh-actions .act-review:hover{background:#2E7D3E}
+    .detail-header .dh-actions .act-back{background:var(--white);border:1px solid var(--border);color:var(--text-s);text-decoration:none}
+    .detail-header .dh-actions .act-back:hover{border-color:var(--primary);color:var(--primary)}
+
+    .submitted-info{background:var(--white);border:1px solid var(--border);border-radius:8px;padding:24px;text-align:center}
+    .submitted-info .si-icon{font-size:48px;margin-bottom:12px}
+    .submitted-info h4{font-size:18px;font-weight:700;color:var(--text);margin-bottom:6px}
+    .submitted-info p{font-size:13px;color:var(--text-l)}
+  </style>
+</head>
+<body>
+
+<!-- ===== 顶部通栏 ===== -->
+<div class="top-bar">
+  <span>🏫 北京数字艺术与教育技术学院 · 教学资源平台</span>
+  <span id="topUserInfo" class="user-info"></span>
+</div>
+
+<!-- ===== LOGO区 ===== -->
+<div class="logo-bar">
+  <a href="index.html" class="logo-wrap">
+    <div class="logo-icon">📚</div>
+    <div>
+      <h1>教学资源平台</h1>
+      <div class="sub">TEACHING RESOURCE PLATFORM</div>
+    </div>
+  </a>
+  <div class="logo-r">
+    <a href="competition.html" style="display:flex;align-items:center;gap:4px;font-size:13px;color:var(--text-s);text-decoration:none">← 返回竞赛列表</a>
+  </div>
+</div>
+
+<!-- ===== Toast容器 ===== -->
+<div id="toasts" class="toasts"></div>
+
+<!-- ===== 页面主体 ===== -->
+<div class="page">
+  <!-- 面包屑 -->
+  <div class="breadcrumb">
+    <a href="index.html">首页</a><span>/</span>
+    <a href="competition.html">竞赛活动</a><span>/</span>
+    <span id="breadName">加载中...</span>
+  </div>
+
+  <!-- 竞赛详情 -->
+  <div id="detailContent" style="margin-top:20px">
+    <div class="loading">加载中...</div>
+  </div>
+</div>
+
+<!-- ===== 页脚 ===== -->
+<div class="footer-bar">
+  © 2026 北京数字艺术与教育技术学院 · 教学资源平台 | 京ICP备XXXXXXXX号 | 技术支持：教育技术中心
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+// ===== 获取URL参数 =====
+function getParam(name) {
+  const p = new URLSearchParams(window.location.search);
+  return p.get(name);
+}
+
+// ===== HTML转义 =====
+function escapeHtml(str) {
+  if (!str) return '';
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ===== 加载竞赛详情 =====
+async function loadDetail() {
+  const id = getParam('id');
+  if (!id) {
+    document.getElementById('detailContent').innerHTML =
+      '<div class="empty-state"><div class="empty-icon">⚠️</div><p>缺少竞赛ID参数</p></div>';
+    return;
+  }
+
+  try {
+    const res = await Api.get('/competition/' + id);
+    if (res.code !== 200 || !res.data) {
+      document.getElementById('detailContent').innerHTML =
+        '<div class="empty-state"><div class="empty-icon">📭</div><p>竞赛不存在或已删除</p></div>';
+      return;
+    }
+    const c = res.data;
+    document.getElementById('breadName').textContent = c.title;
+
+    const isOpen = c.status === 'OPEN';
+    const isCompleted = c.status === 'COMPLETED';
+
+    let actionsHtml = '';
+    if (isOpen) {
+      actionsHtml += `<a href="competition-submit.html?id=${c.id}" class="act-submit">📤 提交作品</a>`;
+    }
+    if (isCompleted) {
+      actionsHtml += `<a href="competition-results.html?id=${c.id}" class="act-results">🏆 查看排名</a>`;
+    }
+    actionsHtml += `<a href="judge-review.html?id=${c.id}" class="act-review">⭐ 评委评审</a>`;
+    actionsHtml += `<a href="competition.html" class="act-back">← 返回列表</a>`;
+
+    document.getElementById('detailContent').innerHTML = `
+      <div class="detail-header">
+        <div class="dh-title-row">
+          <h2>${escapeHtml(c.title)}</h2>
+          ${statusBadge(c.status)}
+        </div>
+        <div class="dh-desc">${escapeHtml(c.description || '暂无描述')}</div>
+        <div class="dh-dates">
+          <div class="dh-date-item">
+            <div class="dt-label">📅 截止日期</div>
+            <div class="dt-value">${formatDate(c.deadline)}</div>
+          </div>
+          <div class="dh-date-item">
+            <div class="dt-label">🎲 抽签日期</div>
+            <div class="dt-value">${formatDate(c.lotteryDate)}</div>
+          </div>
+          <div class="dh-date-item">
+            <div class="dt-label">📝 评审开始</div>
+            <div class="dt-value">${formatDate(c.reviewStartDate)}</div>
+          </div>
+          <div class="dh-date-item">
+            <div class="dt-label">📝 评审结束</div>
+            <div class="dt-value">${formatDate(c.reviewEndDate)}</div>
+          </div>
+        </div>
+        <div class="dh-actions">${actionsHtml}</div>
+      </div>
+      <div class="submitted-info">
+        <div class="si-icon">📊</div>
+        <h4>已提交作品</h4>
+        <p>当前共有 <strong style="color:var(--primary);font-size:24px">${c.submissionCount || 0}</strong> 份参赛作品</p>
+      </div>
+    `;
+  } catch (err) {
+    document.getElementById('detailContent').innerHTML =
+      '<div class="empty-state"><div class="empty-icon">⚠️</div><p>加载失败：' + escapeHtml(err.message) + '</p></div>';
+  }
+}
+
+// ===== 页面初始化 =====
+document.addEventListener('DOMContentLoaded', () => {
+  initAuth();
+  loadDetail();
+});
+</script>
+
+</body>
+</html>

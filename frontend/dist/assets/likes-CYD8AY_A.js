@@ -1,0 +1,1 @@
+import{e}from"./index-B75jL8ZW.js";const m={list:t=>e.get("/comments",{params:t}),create:t=>e.post("/comments",t),delete:t=>e.delete(`/comments/${t}`)},a={toggle:(t,s)=>e.post("/likes/toggle",{targetId:t,targetType:s}),status:(t,s)=>e.get("/likes/status",{params:{targetId:t,targetType:s}})};export{m as c,a as l};

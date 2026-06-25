@@ -1,0 +1,1 @@
+import{e as o}from"./index-B75jL8ZW.js";const m={list:t=>o.get("/competition",{params:t}),detail:t=>o.get(`/competition/${t}`),submit:(t,i)=>o.post(`/competition/${t}/submit`,i),lottery:t=>o.post(`/competition/${t}/lottery`),myLottery:t=>o.get(`/competition/${t}/lottery/my`),results:t=>o.get(`/competition/${t}/results`)};export{m as c};
